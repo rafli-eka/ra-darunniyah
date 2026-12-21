@@ -14,3 +14,5 @@ __pycache__/
 # File unggahan pengguna (kecuali aturan keamanan .htaccess)
 static/uploads/*
 !static/uploads/.htaccess
+
+.idea/

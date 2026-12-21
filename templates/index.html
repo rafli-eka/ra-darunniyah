@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RA Darunniyah - Terakreditasi B | YPI Darunniyah Mojokerto</title>
+    <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='images/logo-ra.jpeg') }}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        h1, h2, h3, .font-heading { font-family: 'Nunito', sans-serif; }
+        /* Pola geometris Islami sangat halus untuk aksen latar */
+        .bg-islamic-pattern {
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.06' stroke-width='1'%3E%3Cpath d='M30 0L60 30L30 60L0 30Z'/%3E%3Ccircle cx='30' cy='30' r='8'/%3E%3C/g%3E%3C/svg%3E");
+        }
+        .faq-answer {
+            transition: max-height 0.3s ease, opacity 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-[#FFFDF7] text-slate-800 antialiased selection:bg-amber-200 selection:text-emerald-950">
+
+    <!-- Topbar Kontak Resmi -->
+    <div class="bg-emerald-950 text-emerald-100 text-xs py-2 hidden md:block border-b border-emerald-900">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <span class="inline-flex items-center gap-1.5">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-400"></i>
+                    Jl. Sukowangi Gg. Masjid, Desa Sidorejo, Kec. Jetis, Mojokerto
+                </span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-400 text-emerald-950 font-extrabold text-[11px]">
+                    <i data-lucide="award" class="w-3 h-3"></i>
+                    Terakreditasi B
+                </span>
+            </div>
+            <div class="flex items-center gap-4">
+                <a href="https://wa.me/6285755016503" target="_blank" class="inline-flex items-center gap-1.5 hover:text-amber-300 transition">
+                    <i data-lucide="phone" class="w-3.5 h-3.5 text-amber-400"></i>
+                    0857-5501-6503
+                </a>
+                <a href="mailto:radarunniyah@gmail.com" class="inline-flex items-center gap-1.5 hover:text-amber-300 transition">
+                    <i data-lucide="mail" class="w-3.5 h-3.5 text-amber-400"></i>
+                    radarunniyah@gmail.com
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-emerald-100 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+            <a href="#beranda" class="flex items-center gap-3 group">
+                <div class="w-11 h-11 rounded-full bg-white p-0.5 shadow-sm border-2 border-emerald-100 group-hover:border-amber-400 overflow-hidden shrink-0 transition">
+                    <img src="{{ url_for('static', filename='images/logo-ra.jpeg') }}"
+                         alt="Logo RA Darunniyah"
+                         class="w-full h-full object-contain">
+                </div>
+                <div>
+                    <div class="font-heading font-extrabold text-emerald-950 leading-tight text-base sm:text-lg tracking-tight">RA DARUNNIYAH</div>
+                    <div class="text-[11px] sm:text-xs text-slate-500 font-medium">YPI Darunniyah • Terakreditasi B</div>
+                </div>
+            </a>
+
+            <!-- Menu Desktop -->
+            <div class="hidden lg:flex items-center gap-6 text-sm font-semibold text-slate-600">
+                <a href="#beranda" class="hover:text-emerald-700 transition">Beranda</a>
+                <a href="#visi-misi" class="hover:text-emerald-700 transition">Visi & Misi</a>
+                <a href="#guru" class="hover:text-emerald-700 transition">Pimpinan & Guru</a>
+                <a href="#program" class="hover:text-emerald-700 transition">Program</a>
+                <a href="#galeri" class="hover:text-emerald-700 transition">Galeri</a>
+                <a href="#faq" class="hover:text-emerald-700 transition">Tanya Jawab</a>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <a href="{{ url_for('login') }}" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 rounded-xl transition">
+                    <i data-lucide="log-in" class="w-4 h-4"></i>
+                    Portal Guru
+                </a>
+                <a href="#ppdb" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-bold text-emerald-950 bg-amber-400 hover:bg-amber-500 rounded-xl shadow-sm transition">
+                    <span>Daftar PPDB</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4 hidden sm:block"></i>
+                </a>
+                <!-- Tombol Hamburger HP & Tablet -->
+                <button type="button" onclick="toggleMobileMenu()" aria-label="Buka Menu"
+                        class="lg:hidden p-2.5 rounded-xl bg-emerald-50 text-emerald-900 hover:bg-emerald-100 transition">
+                    <i id="menu-icon-open" data-lucide="menu" class="w-5 h-5"></i>
+                    <i id="menu-icon-close" data-lucide="x" class="w-5 h-5 hidden"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Dropdown Menu HP & Tablet -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-emerald-100 px-4 py-3 space-y-1 text-sm font-semibold text-slate-700 shadow-lg">
+            <a href="#beranda" onclick="toggleMobileMenu()" class="block px-3.5 py-2.5 rounded-xl hover:bg-emerald-50">Beranda</a>
+            <a href="#visi-misi" onclick="toggleMobileMenu()" class="block px-3.5 py-2.5 rounded-xl hover:bg-emerald-50">Visi & Misi</a>
+            <a href="#guru" onclick="toggleMobileMenu()" class="block px-3.5 py-2.5 rounded-xl hover:bg-emerald-50">Pimpinan & Guru</a>
+            <a href="#program" onclick="toggleMobileMenu()" class="block px-3.5 py-2.5 rounded-xl hover:bg-emerald-50">Program Unggulan</a>
+            <a href="#galeri" onclick="toggleMobileMenu()" class="block px-3.5 py-2.5 rounded-xl hover:bg-emerald-50">Galeri Kegiatan</a>
+            <a href="#faq" onclick="toggleMobileMenu()" class="block px-3.5 py-2.5 rounded-xl hover:bg-emerald-50">Tanya Jawab (FAQ)</a>
+            <a href="#lokasi" onclick="toggleMobileMenu()" class="block px-3.5 py-2.5 rounded-xl hover:bg-emerald-50">Lokasi Sekolah</a>
+            <div class="pt-2.5 mt-2 border-t border-slate-100 flex gap-2">
+                <a href="{{ url_for('login') }}" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-emerald-50 text-emerald-800 font-bold">
+                    <i data-lucide="log-in" class="w-4 h-4"></i>
+                    Portal Guru
+                </a>
+                <a href="#ppdb" onclick="toggleMobileMenu()" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-amber-400 text-emerald-950 font-extrabold">
+                    Daftar PPDB
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Notifikasi Flash (Bisa Ditutup) -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="max-w-4xl mx-auto px-4 mt-4 space-y-2">
+                {% for category, message in messages %}
+                    <div class="flash-alert flex items-center justify-between gap-3 p-4 rounded-2xl text-sm font-medium border shadow-sm
+                        {% if category == 'success' %} bg-emerald-50 border-emerald-200 text-emerald-800
+                        {% elif category == 'error' %} bg-rose-50 border-rose-200 text-rose-800
+                        {% else %} bg-amber-50 border-amber-200 text-amber-800 {% endif %}">
+                        <span>{{ message }}</span>
+                        <button type="button" onclick="this.parentElement.remove()" class="p-1 rounded-lg hover:bg-black/5 shrink-0" aria-label="Tutup">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Hero Section Hangat dengan Motif Islami & Wave Divider -->
+    <section id="beranda" class="relative overflow-hidden bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-800 bg-islamic-pattern text-white pt-12 pb-24 lg:pt-18 lg:pb-28">
+        <!-- Cahaya lembut dekoratif -->
+        <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-amber-400/10 blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-10 -left-24 w-72 h-72 rounded-full bg-emerald-400/10 blur-3xl pointer-events-none"></div>
+
+        <div class="relative max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-10 items-center">
+            <!-- Kiri: Headline & CTA -->
+            <div class="lg:col-span-6">
+                <div class="inline-flex flex-wrap items-center gap-2 mb-5">
+                    <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-amber-400 text-emerald-950 shadow-sm">
+                        <i data-lucide="award" class="w-3.5 h-3.5"></i>
+                        TERAKREDITASI B
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/15 backdrop-blur text-emerald-50 border border-white/15">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i>
+                        PPDB Tahun Ajaran Baru Dibuka
+                    </span>
+                </div>
+
+                <h1 class="text-3xl sm:text-5xl font-black leading-tight mb-4 tracking-tight">
+                    Raudhatul Athfal <span class="text-amber-300">Darunniyah</span>
+                </h1>
+                <p class="text-lg sm:text-xl font-heading font-bold text-amber-100 mb-4">
+                    “Membentuk Anak yang Cerdas, Kreatif dan Berakhlakul Karimah”
+                </p>
+                <p class="text-emerald-50/90 text-sm sm:text-base leading-relaxed mb-7">
+                    Pendidikan anak usia dini di bawah naungan <strong>YPI Darunniyah</strong>, Desa Sidorejo, Kec. Jetis, Mojokerto. Menghadirkan lingkungan belajar islami yang ceria, aman, dan penuh kasih sayang untuk Kelompok A & Kelompok B.
+                </p>
+
+                <div class="flex flex-wrap gap-3 mb-8">
+                    <a href="#ppdb" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold shadow-lg shadow-amber-950/20 transition">
+                        <span>Daftar PPDB Online</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                    <a href="https://wa.me/6285755016503?text=Assalamu'alaikum,%20saya%20ingin%20bertanya%20tentang%20pendaftaran%20RA%20Darunniyah"
+                       target="_blank"
+                       class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-bold backdrop-blur transition">
+                        <i data-lucide="message-circle" class="w-4 h-4 text-amber-300"></i>
+                        Tanya via WhatsApp
+                    </a>
+                </div>
+
+                <!-- Statistik Ringkas -->
+                <div class="grid grid-cols-3 gap-3 max-w-md text-center">
+                    <div class="bg-white/10 backdrop-blur rounded-2xl p-3.5 border border-white/15">
+                        <div class="text-xl sm:text-2xl font-heading font-black text-amber-300">B</div>
+                        <div class="text-[11px] text-emerald-100 font-medium">Akreditasi</div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur rounded-2xl p-3.5 border border-white/15">
+                        <div class="text-xl sm:text-2xl font-heading font-black text-amber-300">{{ siswa_aktif }}</div>
+                        <div class="text-[11px] text-emerald-100 font-medium">Siswa Aktif</div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur rounded-2xl p-3.5 border border-white/15">
+                        <div class="text-xl sm:text-2xl font-heading font-black text-amber-300">A & B</div>
+                        <div class="text-[11px] text-emerald-100 font-medium">Kelompok Usia</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kanan: Bingkai Foto Utama Wisuda -->
+            <div class="lg:col-span-6">
+                <div class="relative rounded-[2rem] overflow-hidden shadow-2xl border-4 border-white/20 bg-emerald-950 group cursor-pointer"
+                     onclick="bukaLightbox('{{ url_for('static', filename='images/wisuda-ra.jpeg') }}', 'Wisuda & Akhirussanah RA Darunniyah', 'Pelepasan dan pemberian apresiasi prestasi peserta didik RA Darunniyah di panggung YPI Darunniyah.')">
+                    <div class="aspect-[16/11] overflow-hidden">
+                        <img src="{{ url_for('static', filename='images/wisuda-ra.jpeg') }}"
+                             alt="Wisuda Siswa RA Darunniyah"
+                             class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-500">
+                    </div>
+                    <div class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/40 backdrop-blur text-white flex items-center justify-center opacity-80 group-hover:opacity-100 transition">
+                        <i data-lucide="maximize-2" class="w-4 h-4"></i>
+                    </div>
+                    <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-emerald-950/95 via-emerald-950/60 to-transparent p-5 pt-14">
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-400 text-emerald-950 text-[11px] font-extrabold mb-1.5">
+                            <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+                            Lulusan Berprestasi & Berakhlak
+                        </span>
+                        <div class="text-white font-heading font-bold text-base sm:text-lg">Wisuda & Apresiasi Prestasi Siswa RA Darunniyah</div>
+                        <div class="text-emerald-200 text-xs mt-0.5">Klik foto untuk melihat ukuran penuh</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Wave Divider Organik ke Bagian Visi & Misi -->
+        <div class="absolute bottom-0 inset-x-0 leading-none pointer-events-none">
+            <svg viewBox="0 0 1440 80" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-10 sm:h-16" preserveAspectRatio="none">
+                <path d="M0 40C240 85 480 0 720 40C960 80 1200 10 1440 45V80H0V40Z" fill="#FFFFFF"/>
+            </svg>
+        </div>
+    </section>
+
+    <!-- Visi & Misi Resmi -->
+    <section id="visi-misi" class="py-14 bg-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
+                    <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+                    Arah Pendidikan
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">Visi & Misi RA Darunniyah</h2>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-6 items-stretch">
+                <div class="lg:col-span-5 rounded-3xl bg-gradient-to-br from-emerald-800 to-teal-900 bg-islamic-pattern text-white p-7 sm:p-8 flex flex-col justify-center shadow-lg">
+                    <span class="inline-flex items-center gap-1.5 w-fit px-3.5 py-1 rounded-full bg-amber-400 text-emerald-950 text-xs font-extrabold uppercase mb-4">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        Visi Lembaga
+                    </span>
+                    <blockquote class="font-heading text-xl sm:text-2xl font-extrabold leading-snug text-amber-200">
+                        “Membentuk Anak yang Cerdas, Kreatif dan Berakhlakul Karimah”
+                    </blockquote>
+                    <p class="text-xs text-emerald-200 mt-5 pt-4 border-t border-white/15">
+                        Raudhatul Athfal Darunniyah • YPI Darunniyah Sidorejo
+                    </p>
+                </div>
+
+                <div class="lg:col-span-7 rounded-3xl bg-[#F6FBF8] border border-emerald-100 p-7 sm:p-8">
+                    <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-700 text-white text-xs font-extrabold uppercase mb-5">
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                        Misi Lembaga
+                    </span>
+                    <ol class="space-y-4 text-sm sm:text-base text-slate-700">
+                        <li class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-full bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-sm">1</span>
+                            <span>Membekali anak dengan ilmu pengetahuan sejak usia dini.</span>
+                        </li>
+                        <li class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-full bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-sm">2</span>
+                            <span>Membina, menumbuhkan, dan mengembangkan seluruh minat dan bakat anak.</span>
+                        </li>
+                        <li class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-full bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-sm">3</span>
+                            <span>Membentuk pribadi yang berkarakter religius, demokratis, dan bertanggung jawab.</span>
+                        </li>
+                        <li class="flex items-start gap-3.5">
+                            <span class="w-7 h-7 rounded-full bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-sm">4</span>
+                            <span>Mengenalkan anak cinta agama dengan melaksanakan cinta ibadah sehari-hari.</span>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pimpinan Yayasan & Potret Dewan Guru -->
+    <section id="guru" class="py-16 bg-[#FFFDF7] border-t border-emerald-100/70">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
+                    <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                    Pendidik & Pengasuh
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">Pimpinan Yayasan & Dewan Guru</h2>
+                <p class="text-sm text-slate-600 mt-2">Putra-putri Anda didampingi oleh pendidik yang sabar, profesional, dan berpengalaman dalam pendidikan anak usia dini.</p>
+            </div>
+
+            <!-- Baris Pimpinan YPI & Kepala RA -->
+            <div class="grid md:grid-cols-3 gap-5 mb-8">
+                <div class="bg-white rounded-2xl border border-emerald-100 p-5 flex items-center gap-4 shadow-sm hover:shadow-md transition">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-900 flex items-center justify-center font-heading font-black shrink-0 border border-amber-200">AA</div>
+                    <div>
+                        <div class="text-[11px] font-bold uppercase text-amber-700">Pendiri YPI Darunniyah</div>
+                        <div class="font-heading font-extrabold text-slate-900 text-base">KH. Abdul Aziz (Abah Munir)</div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-emerald-100 p-5 flex items-center gap-4 shadow-sm hover:shadow-md transition">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-900 flex items-center justify-center font-heading font-black shrink-0 border border-amber-200">GM</div>
+                    <div>
+                        <div class="text-[11px] font-bold uppercase text-amber-700">Ketua YPI Darunniyah</div>
+                        <div class="font-heading font-extrabold text-slate-900 text-base">Gus Mad</div>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-emerald-800 to-emerald-900 text-white rounded-2xl p-5 flex items-center gap-4 shadow-md">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-400 text-emerald-950 flex items-center justify-center font-heading font-black shrink-0">IN</div>
+                    <div>
+                        <div class="text-[11px] font-bold uppercase text-amber-300">Kepala RA Darunniyah</div>
+                        <div class="font-heading font-extrabold text-white text-base">Ika Nurhayati, S.Pd</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kartu Unggulan Potret Studio Dewan Guru -->
+            <div class="bg-white rounded-3xl border border-emerald-100 shadow-lg overflow-hidden grid lg:grid-cols-12 items-center">
+                <div class="lg:col-span-5 bg-slate-50 cursor-pointer overflow-hidden group relative"
+                     onclick="bukaLightbox('{{ url_for('static', filename='images/guru-ra.jpeg') }}', 'Dewan Guru RA Darunniyah', 'Jajaran pendidik RA Darunniyah yang siap membimbing tumbuh kembang Kelompok A & Kelompok B dengan penuh kasih sayang.')">
+                    <div class="aspect-square overflow-hidden">
+                        <img src="{{ url_for('static', filename='images/guru-ra.jpeg') }}"
+                             alt="Dewan Guru RA Darunniyah"
+                             class="w-full h-full object-cover object-top group-hover:scale-105 transition duration-500">
+                    </div>
+                    <div class="absolute bottom-3 right-3 px-3 py-1.5 rounded-full bg-black/50 backdrop-blur text-white text-xs font-semibold inline-flex items-center gap-1.5">
+                        <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+                        Perbesar
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 p-7 sm:p-10">
+                    <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold uppercase mb-3">
+                        <i data-lucide="heart-handshake" class="w-3.5 h-3.5"></i>
+                        Tenaga Pendidik Ramah Anak
+                    </span>
+                    <h3 class="text-2xl sm:text-3xl font-black text-slate-900 mb-3">
+                        Dewan Guru RA Darunniyah
+                    </h3>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">
+                        Setiap guru di RA Darunniyah berkomitmen menciptakan suasana kelas yang ceria, aman, dan menyenangkan—sehingga anak betah belajar, berani berekspresi, serta tumbuh dengan akhlak mulia. Para guru juga aktif meningkatkan kompetensi melalui forum <strong>IGRA Kabupaten Mojokerto</strong>.
+                    </p>
+
+                    <div class="grid sm:grid-cols-2 gap-3.5 text-sm mb-6">
+                        <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-100 flex items-start gap-3">
+                            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-700 shrink-0 mt-0.5"></i>
+                            <div>
+                                <div class="font-bold text-emerald-950">Pendekatan Kasih Sayang</div>
+                                <div class="text-xs text-slate-600 mt-0.5">Bermain sambil belajar sesuai tahap usia anak.</div>
+                            </div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200/70 flex items-start gap-3">
+                            <i data-lucide="check-circle-2" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+                            <div>
+                                <div class="font-bold text-amber-950">Komunikasi Aktif Wali Murid</div>
+                                <div class="text-xs text-slate-600 mt-0.5">Perkembangan harian & jurnal kelas terpantau rapi.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="#ppdb" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold shadow-sm transition">
+                        <span>Daftarkan Putra-Putri Anda</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Program Pembelajaran & Ekstrakurikuler -->
+    <section id="program" class="py-16 bg-white border-y border-emerald-100">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
+                    <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                    Kurikulum & Ekstrakurikuler
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">Program Unggulan RA Darunniyah</h2>
+                <p class="text-slate-600 text-sm mt-2">Dirancang seimbang antara pembinaan agama, kreativitas, kemandirian, dan pengenalan dunia sekitar.</p>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div class="p-6 rounded-3xl bg-amber-50/80 border border-amber-200/80 hover:-translate-y-1 transition duration-300">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center mb-4 shadow-sm">
+                        <i data-lucide="compass" class="w-6 h-6"></i>
+                    </div>
+                    <span class="text-[11px] font-extrabold uppercase text-amber-800">Ekstrakurikuler</span>
+                    <h3 class="font-extrabold text-slate-900 text-lg mt-0.5 mb-2">Pramuka Pra-Siaga</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">Melatih kedisiplinan, keberanian, ketangkasan, dan kekompakan anak sejak usia dini.</p>
+                </div>
+
+                <div class="p-6 rounded-3xl bg-emerald-50/80 border border-emerald-200/80 hover:-translate-y-1 transition duration-300">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-700 text-white flex items-center justify-center mb-4 shadow-sm">
+                        <i data-lucide="heart-handshake" class="w-6 h-6"></i>
+                    </div>
+                    <span class="text-[11px] font-extrabold uppercase text-emerald-800">Karakter Islami</span>
+                    <h3 class="font-extrabold text-slate-900 text-lg mt-0.5 mb-2">Cinta Ibadah & Berbagi</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">Pembiasaan doa harian, praktik ibadah, Pawai Hari Santri, dan berbagi zakat di bulan Ramadhan.</p>
+                </div>
+
+                <div class="p-6 rounded-3xl bg-sky-50/80 border border-sky-200/80 hover:-translate-y-1 transition duration-300">
+                    <div class="w-12 h-12 rounded-2xl bg-sky-600 text-white flex items-center justify-center mb-4 shadow-sm">
+                        <i data-lucide="bus" class="w-6 h-6"></i>
+                    </div>
+                    <span class="text-[11px] font-extrabold uppercase text-sky-800">Outing Class</span>
+                    <h3 class="font-extrabold text-slate-900 text-lg mt-0.5 mb-2">Kunjungan Edukatif</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">Belajar langsung di luar kelas bersama wali murid, seperti kunjungan industri ke pabrik Yakult.</p>
+                </div>
+
+                <div class="p-6 rounded-3xl bg-rose-50/80 border border-rose-200/80 hover:-translate-y-1 transition duration-300">
+                    <div class="w-12 h-12 rounded-2xl bg-rose-500 text-white flex items-center justify-center mb-4 shadow-sm">
+                        <i data-lucide="palette" class="w-6 h-6"></i>
+                    </div>
+                    <span class="text-[11px] font-extrabold uppercase text-rose-800">Kreativitas & Teknologi</span>
+                    <h3 class="font-extrabold text-slate-900 text-lg mt-0.5 mb-2">Kriya & Praktik Tematik</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">Kreasi origami, mobil kardus bekas, pemanfaatan teknologi, dan simulasi tema alam.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Galeri Dokumentasi Kegiatan Asli -->
+    <section id="galeri" class="py-16 bg-[#FFFDF7]">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-9 gap-3">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        Dokumentasi Asli
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">Galeri Kegiatan RA Darunniyah</h2>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 inline-flex items-center gap-1.5">
+                    <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-emerald-700"></i>
+                    Klik foto mana saja untuk memperbesar
+                </p>
+            </div>
+
+            <!-- Grid Galeri Rapi & Simetris -->
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- 1. Kunjungan Industri Yakult -->
+                <article class="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl transition group cursor-pointer"
+                         onclick="bukaLightbox('{{ url_for('static', filename='images/kunjungan-yakult.jpeg') }}', 'Outing Class: Kunjungan Industri ke Yakult', 'Pengalaman belajar menyenangkan di luar kelas bersama siswa, Dewan Guru, dan wali murid RA Darunniyah.')">
+                    <div class="aspect-[16/10] overflow-hidden bg-slate-100 relative">
+                        <img src="{{ url_for('static', filename='images/kunjungan-yakult.jpeg') }}"
+                             alt="Kunjungan Industri RA Darunniyah ke Yakult"
+                             class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-500">
+                        <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-sky-600/90 backdrop-blur text-white text-[11px] font-bold">
+                            Outing Class
+                        </span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-extrabold text-slate-900 text-lg">Kunjungan Edukatif ke Yakult</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                            Mengenalkan proses produksi minuman sehat secara langsung bersama siswa, guru, dan orang tua wali murid.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- 2. Pawai Hari Santri -->
+                <article class="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl transition group cursor-pointer"
+                         onclick="bukaLightbox('{{ url_for('static', filename='images/hari-santri.jpeg') }}', 'Pawai Peringatan Hari Santri RA Darunniyah', 'Keceriaan seluruh peserta didik RA Darunniyah mengikuti pawai Hari Santri di lingkungan YPI Darunniyah.')">
+                    <div class="aspect-[16/10] overflow-hidden bg-slate-100 relative">
+                        <img src="{{ url_for('static', filename='images/hari-santri.jpeg') }}"
+                             alt="Pawai Hari Santri RA Darunniyah"
+                             class="w-full h-full object-cover object-[62%_45%] scale-105 group-hover:scale-110 transition duration-500">
+                        <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-emerald-700/90 backdrop-blur text-white text-[11px] font-bold">
+                            Hari Besar Islam
+                        </span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-extrabold text-slate-900 text-lg">Pawai Peringatan Hari Santri</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                            Menanamkan kebanggaan sebagai generasi santri yang beradab, ceria, dan cinta tanah air.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- 3. Berbagi Zakat & Santunan Ramadhan -->
+                <article class="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl transition group cursor-pointer"
+                         onclick="bukaLightbox('{{ url_for('static', filename='images/zakat-ramadhan.jpeg') }}', 'Berbagi Zakat & Santunan Ramadhan', 'Pembiasaan kepedulian sosial, berbagi zakat, dan santunan Ramadhan bersama keluarga besar RA Darunniyah.')">
+                    <div class="aspect-[16/10] overflow-hidden bg-slate-100 relative">
+                        <img src="{{ url_for('static', filename='images/zakat-ramadhan.jpeg') }}"
+                             alt="Kegiatan Zakat dan Ramadhan RA Darunniyah"
+                             class="w-full h-full object-cover object-[42%_45%] group-hover:scale-105 transition duration-500">
+                        <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-amber-400/95 backdrop-blur text-emerald-950 text-[11px] font-bold">
+                            Karakter & Zakat
+                        </span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-extrabold text-slate-900 text-lg">Berbagi Zakat & Ramadhan</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                            Melatih empati dan semangat berbagi sejak dini melalui penyaluran zakat dan bingkisan Ramadhan.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- 4. Wisuda & Penghargaan -->
+                <article class="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl transition group cursor-pointer"
+                         onclick="bukaLightbox('{{ url_for('static', filename='images/wisuda-ra.jpeg') }}', 'Wisuda & Apresiasi Prestasi RA Darunniyah', 'Momen haru dan bangga pelepasan siswa Kelompok B beserta penganugerahan piala prestasi.')">
+                    <div class="aspect-[16/10] overflow-hidden bg-slate-100 relative">
+                        <img src="{{ url_for('static', filename='images/wisuda-ra.jpeg') }}"
+                             alt="Wisuda RA Darunniyah"
+                             class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-500">
+                        <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-emerald-800/90 backdrop-blur text-amber-300 text-[11px] font-bold">
+                            Wisuda & Prestasi
+                        </span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-extrabold text-slate-900 text-lg">Wisuda & Pelepasan Siswa</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                            Perayaan kelulusan siswa RA Darunniyah beserta pemberian piala penghargaan atas capaian belajar anak.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- 5. Milad IGRA ke-23 Kabupaten Mojokerto -->
+                <article class="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl transition group cursor-pointer md:col-span-2 lg:col-span-2"
+                         onclick="bukaLightbox('{{ url_for('static', filename='images/milad-igra.jpeg') }}', 'GERNASRATIK & Milad IGRA ke-23 Kab. Mojokerto', 'Partisipasi aktif Dewan Guru RA Darunniyah dalam kegiatan membatik GERNASRATIK Milad IGRA ke-23 di Sunrise Mall Mojokerto.')">
+                    <div class="grid sm:grid-cols-12 h-full">
+                        <div class="sm:col-span-7 aspect-[16/10] sm:aspect-auto overflow-hidden bg-slate-100 relative">
+                            <img src="{{ url_for('static', filename='images/milad-igra.jpeg') }}"
+                                 alt="Guru RA Darunniyah di Milad IGRA ke-23 Mojokerto"
+                                 class="w-full h-full object-cover object-center scale-105 group-hover:scale-110 transition duration-500">
+                            <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-rose-600/90 backdrop-blur text-white text-[11px] font-bold">
+                                Kreativitas Guru
+                            </span>
+                        </div>
+                        <div class="sm:col-span-5 p-6 flex flex-col justify-center">
+                            <div class="text-xs font-bold text-emerald-700 uppercase tracking-wider mb-1">IGRA Kab. Mojokerto</div>
+                            <h3 class="font-extrabold text-slate-900 text-xl">GERNASRATIK & Milad IGRA ke-23</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                                Dewan Guru RA Darunniyah aktif berpartisipasi dalam gerakan membatik <em>“Batikku Budayaku Kebanggaanku”</em> tingkat Kabupaten Mojokerto untuk terus menghadirkan inovasi seni bagi peserta didik.
+                            </p>
+                            <div class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700">
+                                <span>Klik foto untuk perbesar</span>
+                                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Warta & Dokumentasi Terbaru (Otomatis dari Dashboard Admin) -->
+    {% if berita_terbaru %}
+    <section id="warta" class="py-14 bg-white border-t border-emerald-100">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-3">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
+                        <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                        Kabar Terbaru
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">Warta & Pengumuman RA Darunniyah</h2>
+                </div>
+                <span class="text-xs text-slate-500">Diperbarui langsung oleh Admin RA Darunniyah.</span>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for b in berita_terbaru %}
+                <article class="bg-[#FFFDF7] rounded-3xl border border-emerald-100 overflow-hidden shadow-sm hover:shadow-lg transition flex flex-col">
+                    {% if b.gambar %}
+                    <div class="aspect-[16/10] overflow-hidden bg-slate-100 cursor-pointer relative group"
+                         onclick="bukaLightbox('{{ url_for('static', filename='uploads/' + b.gambar) }}', {{ b.judul | tojson }}, {{ b.isi | tojson }})">
+                        <img src="{{ url_for('uploaded_file', filename=b.gambar) }}"
+                             alt="{{ b.judul }}"
+                             class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-emerald-800/90 text-amber-300 text-[11px] font-bold">
+                            {{ b.kategori }}
+                        </span>
+                    </div>
+                    {% else %}
+                    <div class="px-5 pt-5">
+                        <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
+                            {{ b.kategori }}
+                        </span>
+                    </div>
+                    {% endif %}
+
+                    <div class="p-5 flex-1 flex flex-col">
+                        <div class="inline-flex items-center gap-1.5 text-xs text-slate-500 font-medium mb-1.5">
+                            <i data-lucide="calendar" class="w-3.5 h-3.5 text-emerald-700"></i>
+                            {{ b.tanggal }}
+                        </div>
+                        <h3 class="font-extrabold text-slate-900 text-lg">{{ b.judul }}</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed whitespace-pre-line flex-1">{{ b.isi }}</p>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Informasi Praktis PPDB (Syarat, Usia & Jam Belajar) -->
+    <section class="py-16 bg-[#F3FAF6] border-t border-emerald-100">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 bg-white px-3 py-1 rounded-full border border-emerald-100">
+                    <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                    Informasi Wali Murid
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">Syarat Pendaftaran & Jam Belajar</h2>
+                <p class="text-sm text-slate-600 mt-1.5">Hal-hal penting yang perlu disiapkan orang tua sebelum mendaftarkan ananda di RA Darunniyah.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-5">
+                <div class="bg-white rounded-3xl border border-emerald-100 p-6 shadow-sm">
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center mb-4">
+                        <i data-lucide="cake" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-extrabold text-slate-900 text-lg mb-2">Kelompok Usia</h3>
+                    <ul class="text-sm text-slate-600 space-y-2">
+                        <li class="flex items-start gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i><span><strong>Kelompok RA A:</strong> Usia 4 – 5 tahun</span></li>
+                        <li class="flex items-start gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i><span><strong>Kelompok RA B:</strong> Usia 5 – 6 tahun</span></li>
+                        <li class="flex items-start gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i><span>Terbuka untuk putra & putri dari Desa Sidorejo, Kec. Jetis, dan sekitarnya.</span></li>
+                    </ul>
+                </div>
+
+                <div class="bg-white rounded-3xl border border-emerald-100 p-6 shadow-sm">
+                    <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center mb-4">
+                        <i data-lucide="file-text" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-extrabold text-slate-900 text-lg mb-2">Persyaratan Berkas</h3>
+                    <ul class="text-sm text-slate-600 space-y-2">
+                        <li class="flex items-start gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i><span>Mengisi formulir PPDB online di bawah ini</span></li>
+                        <li class="flex items-start gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i><span>Fotokopi Kartu Keluarga (KK)</span></li>
+                        <li class="flex items-start gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i><span>Fotokopi Akta Kelahiran Anak</span></li>
+                        <li class="flex items-start gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i><span>Pas foto anak 3×4 (saat daftar ulang)</span></li>
+                    </ul>
+                </div>
+
+                <div class="bg-white rounded-3xl border border-emerald-100 p-6 shadow-sm">
+                    <div class="w-11 h-11 rounded-2xl bg-sky-100 text-sky-800 flex items-center justify-center mb-4">
+                        <i data-lucide="clock" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-extrabold text-slate-900 text-lg mb-2">Jam Belajar & Layanan</h3>
+                    <ul class="text-sm text-slate-600 space-y-2">
+                        <li class="flex items-start gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-sky-600 shrink-0 mt-0.5"></i><span><strong>Senin – Kamis:</strong> 07.30 – 10.30 WIB</span></li>
+                        <li class="flex items-start gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-sky-600 shrink-0 mt-0.5"></i><span><strong>Jumat – Sabtu:</strong> 07.30 – 10.00 WIB</span></li>
+                        <li class="flex items-start gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-sky-600 shrink-0 mt-0.5"></i><span>Orang tua dapat datang survei lokasi langsung pada jam layanan sekolah.</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimoni Wali Murid -->
+    <section id="testimoni" class="py-16 bg-[#FFFDF7] border-t border-emerald-100">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
+                    <i data-lucide="message-square-quote" class="w-3.5 h-3.5"></i>
+                    Kata Wali Murid
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">Cerita Hangat Orang Tua Siswa</h2>
+                <p class="text-sm text-slate-600 mt-2">Pengalaman para wali murid yang memercayakan pendidikan awal putra-putrinya di RA Darunniyah.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- Testimoni 1 -->
+                <div class="bg-white rounded-3xl border border-emerald-100 p-6 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-1 text-amber-400 mb-3">
+                            <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            “Alhamdulillah anak saya yang dulunya pemalu sekarang jadi berani maju dan selalu semangat setiap pagi berangkat sekolah. Di rumah juga mulai terbiasa membaca doa sebelum makan dan tidur.”
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-slate-100 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 font-heading font-extrabold flex items-center justify-center text-sm shrink-0">
+                            SR
+                        </div>
+                        <div>
+                            <div class="font-bold text-slate-900 text-sm">Ibu Siti Rahayu</div>
+                            <div class="text-xs text-slate-500">Wali Murid Kelompok A</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Testimoni 2 -->
+                <div class="bg-white rounded-3xl border border-emerald-100 p-6 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-1 text-amber-400 mb-3">
+                            <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            “Ustadzah-ustadzahnya sabar dan sangat dekat dengan anak-anak. Kegiatannya juga seru, ada Pramuka, praktik kreativitas, sampai kunjungan edukatif ke Yakult. Anak jadi belajar sambil bermain.”
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-slate-100 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-900 font-heading font-extrabold flex items-center justify-center text-sm shrink-0">
+                            AF
+                        </div>
+                        <div>
+                            <div class="font-bold text-slate-900 text-sm">Bapak Ahmad Fauzi</div>
+                            <div class="text-xs text-slate-500">Wali Murid Kelompok B</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Testimoni 3 -->
+                <div class="bg-white rounded-3xl border border-emerald-100 p-6 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-1 text-amber-400 mb-3">
+                            <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            “Lingkungannya islami, aman, dan komunikasi guru ke orang tua sangat responsif. Lulus dari Kelompok B, ananda sudah siap dan percaya diri masuk ke jenjang MI/SD.”
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-slate-100 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-sky-100 text-sky-800 font-heading font-extrabold flex items-center justify-center text-sm shrink-0">
+                            DK
+                        </div>
+                        <div>
+                            <div class="font-bold text-slate-900 text-sm">Ibu Dewi Kartika</div>
+                            <div class="text-xs text-slate-500">Wali Alumni RA Darunniyah</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Accordion (Tanya Jawab Orang Tua) -->
+    <section id="faq" class="py-16 bg-white border-t border-emerald-100">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6">
+            <div class="text-center mb-9">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
+                    <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+                    Tanya Jawab (FAQ)
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">Pertanyaan yang Sering Ditanyakan Orang Tua</h2>
+            </div>
+
+            <div class="space-y-3">
+                <div class="rounded-2xl border border-slate-200 bg-[#FFFDF7] overflow-hidden">
+                    <button type="button" onclick="toggleFaq(this)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-slate-900 text-sm sm:text-base hover:bg-emerald-50/50 transition">
+                        <span>Apakah anak harus sudah bisa membaca atau menulis sebelum masuk RA?</span>
+                        <i data-lucide="chevron-down" class="w-5 h-5 text-emerald-700 shrink-0 transition-transform duration-200"></i>
+                    </button>
+                    <div class="hidden px-5 pb-4 text-sm text-slate-600 leading-relaxed">
+                        Tidak perlu. Di RA Darunniyah, anak belajar mengenal huruf, angka, huruf hijaiyah, dan kemandirian secara bertahap lewat metode <strong>bermain sambil belajar</strong> tanpa paksaan.
+                    </div>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-[#FFFDF7] overflow-hidden">
+                    <button type="button" onclick="toggleFaq(this)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-slate-900 text-sm sm:text-base hover:bg-emerald-50/50 transition">
+                        <span>Apakah orang tua diperbolehkan menunggu saat awal masuk sekolah?</span>
+                        <i data-lucide="chevron-down" class="w-5 h-5 text-emerald-700 shrink-0 transition-transform duration-200"></i>
+                    </button>
+                    <div class="hidden px-5 pb-4 text-sm text-slate-600 leading-relaxed">
+                        Boleh. Pada masa adaptasi (MATAMUDA / minggu-minggu awal), orang tua dapat mendampingi di area tunggu sampai ananda merasa nyaman dan berani mengikuti kegiatan kelas bersama guru dan teman-temannya.
+                    </div>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-[#FFFDF7] overflow-hidden">
+                    <button type="button" onclick="toggleFaq(this)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-slate-900 text-sm sm:text-base hover:bg-emerald-50/50 transition">
+                        <span>Bagaimana rincian biaya pendaftaran, seragam, dan SPP bulanan?</span>
+                        <i data-lucide="chevron-down" class="w-5 h-5 text-emerald-700 shrink-0 transition-transform duration-200"></i>
+                    </button>
+                    <div class="hidden px-5 pb-4 text-sm text-slate-600 leading-relaxed">
+                        Biaya pendidikan di RA Darunniyah sangat terjangkau dan transparan. Silakan klik tombol WhatsApp (<strong>0857-5501-6503</strong>) atau isi formulir PPDB di bawah agar panitia mengirimkan brosur rincian biaya terbaru tahun ajaran ini.
+                    </div>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-[#FFFDF7] overflow-hidden">
+                    <button type="button" onclick="toggleFaq(this)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-slate-900 text-sm sm:text-base hover:bg-emerald-50/50 transition">
+                        <span>Apa yang terjadi setelah saya mengirim formulir PPDB online?</span>
+                        <i data-lucide="chevron-down" class="w-5 h-5 text-emerald-700 shrink-0 transition-transform duration-200"></i>
+                    </button>
+                    <div class="hidden px-5 pb-4 text-sm text-slate-600 leading-relaxed">
+                        Anda akan langsung mendapatkan <strong>Nomor Registrasi PPDB</strong> dan tombol konfirmasi otomatis ke WhatsApp panitia. Selanjutnya panitia akan menginformasikan jadwal penyerahan berkas fotokopi KK & Akta di sekolah.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Formulir PPDB Online -->
+    <section id="ppdb" class="relative py-20 bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 bg-islamic-pattern text-white">
+        <!-- Wave atas -->
+        <div class="absolute top-0 inset-x-0 leading-none pointer-events-none rotate-180">
+            <svg viewBox="0 0 1440 60" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-8 sm:h-12" preserveAspectRatio="none">
+                <path d="M0 30C360 70 1080 -10 1440 35V60H0V30Z" fill="#FFFFFF"/>
+            </svg>
+        </div>
+
+        <div class="relative max-w-4xl mx-auto px-4 sm:px-6 pt-4">
+            <div class="text-center mb-8">
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-400 text-emerald-950 text-xs font-extrabold uppercase mb-3 shadow-sm">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                    Pendaftaran Peserta Didik Baru (PPDB)
+                </span>
+                <h2 class="text-2xl sm:text-4xl font-black">Daftar Online RA Darunniyah</h2>
+                <p class="text-emerald-100 text-sm sm:text-base mt-2 max-w-2xl mx-auto">
+                    Isi formulir singkat di bawah ini (kurang dari 2 menit). Data langsung masuk ke sistem resmi RA Darunniyah untuk konfirmasi via WhatsApp.
+                </p>
+            </div>
+
+            <form id="form-ppdb" action="{{ url_for('daftar_ppdb') }}" method="POST" class="bg-white text-slate-800 rounded-[2rem] p-6 sm:p-9 shadow-2xl grid sm:grid-cols-2 gap-5">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="sm:col-span-2">
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">Nama Lengkap Calon Siswa *</label>
+                    <input type="text" name="nama_lengkap" required placeholder="Contoh: Muhammad Zaki Pratama"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-600 transition">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">Tempat Lahir</label>
+                    <input type="text" name="tempat_lahir" placeholder="Contoh: Mojokerto"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-600 transition">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">Tanggal Lahir</label>
+                    <input type="date" name="tanggal_lahir"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-600 transition">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">Jenis Kelamin</label>
+                    <select name="jenis_kelamin" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600 transition">
+                        <option value="Laki-laki">Laki-laki</option>
+                        <option value="Perempuan">Perempuan</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">Pilihan Kelompok</label>
+                    <select name="kelompok" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600 transition">
+                        <option value="RA A">Kelompok A (Usia 4 - 5 Tahun)</option>
+                        <option value="RA B">Kelompok B (Usia 5 - 6 Tahun)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">Nama Orang Tua / Wali *</label>
+                    <input type="text" name="nama_ortu" required placeholder="Contoh: Ibu Siti Rahayu"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-600 transition">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">Nomor WhatsApp Aktif *</label>
+                    <input type="text" name="no_wa" required placeholder="Contoh: 085755016503"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-600 transition">
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">Alamat Lengkap</label>
+                    <textarea name="alamat" rows="2" placeholder="Dusun / Jalan, Desa Sidorejo, Kec. Jetis, Mojokerto"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-600 transition"></textarea>
+                </div>
+
+                <div class="sm:col-span-2 pt-2">
+                    <button id="btn-submit-ppdb" type="submit"
+                            class="w-full inline-flex items-center justify-center gap-2 py-4 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-base shadow-lg shadow-emerald-900/20 transition">
+                        <i data-lucide="send" class="w-5 h-5"></i>
+                        <span>Kirim Pendaftaran PPDB Sekarang</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Peta Lokasi Google Maps -->
+    <section id="lokasi" class="py-16 bg-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-5">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                    Kunjungi Sekolah Kami
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2 mb-3">Lokasi RA Darunniyah</h2>
+                <p class="text-sm text-slate-600 leading-relaxed mb-5">
+                    Kami mengundang Bapak/Ibu wali murid untuk berkunjung langsung melihat ruang kelas, suasana belajar, dan berkonsultasi dengan Kepala RA maupun Dewan Guru.
+                </p>
+
+                <div class="space-y-3 text-sm text-slate-700 mb-6">
+                    <div class="p-4 rounded-2xl bg-[#FFFDF7] border border-emerald-100 flex items-start gap-3">
+                        <i data-lucide="map-pin" class="w-5 h-5 text-emerald-700 shrink-0 mt-0.5"></i>
+                        <div>
+                            <div class="text-xs font-bold text-emerald-700 uppercase">Alamat Lengkap</div>
+                            <div class="font-semibold mt-0.5">Jl. Sukowangi Gg. Masjid, Desa Sidorejo, Kec. Jetis, Kabupaten Mojokerto</div>
+                        </div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-[#FFFDF7] border border-emerald-100 flex items-start gap-3">
+                        <i data-lucide="phone" class="w-5 h-5 text-emerald-700 shrink-0 mt-0.5"></i>
+                        <div>
+                            <div class="text-xs font-bold text-emerald-700 uppercase">Kontak Panitia PPDB</div>
+                            <div class="font-semibold mt-0.5">0857-5501-6503 (WhatsApp) • radarunniyah@gmail.com</div>
+                        </div>
+                    </div>
+                </div>
+
+                <a href="https://www.google.com/maps/search/?api=1&query=Jl.+Sukowangi+Gg.+Masjid+Desa+Sidorejo+Kec.+Jetis+Mojokerto"
+                   target="_blank"
+                   class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold shadow-sm transition">
+                    <i data-lucide="external-link" class="w-4 h-4"></i>
+                    Buka Petunjuk Arah di Google Maps
+                </a>
+            </div>
+
+            <div class="lg:col-span-7">
+                <div class="rounded-3xl overflow-hidden border-2 border-emerald-100 shadow-lg h-80 sm:h-96 bg-slate-100">
+                    <iframe
+                        title="Peta Lokasi RA Darunniyah Sidorejo Jetis Mojokerto"
+                        src="https://maps.google.com/maps?q=Jl.%20Sukowangi%20Desa%20Sidorejo%20Kecamatan%20Jetis%20Mojokerto&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                        class="w-full h-full border-0"
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Resmi dengan Logo -->
+    <footer class="bg-emerald-950 text-emerald-100/80 py-12 text-sm border-t border-emerald-900">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 grid md:grid-cols-3 gap-8">
+            <div>
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-12 h-12 rounded-full bg-white p-1 shrink-0 shadow">
+                        <img src="{{ url_for('static', filename='images/logo-ra.jpeg') }}" alt="Logo RA Darunniyah" class="w-full h-full object-contain">
+                    </div>
+                    <div>
+                        <div class="font-heading text-white font-black text-lg leading-tight">RA DARUNNIYAH</div>
+                        <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-amber-400 text-emerald-950 text-[11px] font-extrabold">
+                            Terakreditasi B
+                        </span>
+                    </div>
+                </div>
+                <p class="text-emerald-200/80 text-xs leading-relaxed">
+                    Membentuk Anak yang Cerdas, Kreatif dan Berakhlakul Karimah di bawah naungan Yayasan Pendidikan Islam (YPI) Darunniyah.
+                </p>
+            </div>
+
+            <div class="space-y-2.5 text-xs">
+                <div class="text-white font-bold text-sm mb-2">Kontak & Lokasi</div>
+                <div class="flex items-start gap-2"><i data-lucide="map-pin" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i><span>Jl. Sukowangi Gg. Masjid, Desa Sidorejo, Kec. Jetis, Mojokerto</span></div>
+                <div class="flex items-center gap-2"><i data-lucide="phone" class="w-4 h-4 text-amber-400 shrink-0"></i><a href="https://wa.me/6285755016503" target="_blank" class="hover:text-amber-300 transition">0857-5501-6503 (WhatsApp)</a></div>
+                <div class="flex items-center gap-2"><i data-lucide="mail" class="w-4 h-4 text-amber-400 shrink-0"></i><a href="mailto:radarunniyah@gmail.com" class="hover:text-amber-300 transition">radarunniyah@gmail.com</a></div>
+                <div class="flex items-center gap-2"><i data-lucide="globe" class="w-4 h-4 text-amber-400 shrink-0"></i><a href="https://radarunniyah.sch.id" target="_blank" class="hover:text-amber-300 transition">radarunniyah.sch.id</a></div>
+            </div>
+
+            <div class="space-y-2 text-xs">
+                <div class="text-white font-bold text-sm mb-2">Akses Cepat</div>
+                <div><a href="#ppdb" class="inline-flex items-center gap-1.5 hover:text-amber-300 transition"><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i> Formulir PPDB Online</a></div>
+                <div><a href="#faq" class="inline-flex items-center gap-1.5 hover:text-amber-300 transition"><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i> Tanya Jawab Orang Tua</a></div>
+                <div><a href="{{ url_for('login') }}" class="inline-flex items-center gap-1.5 hover:text-amber-300 transition"><i data-lucide="log-in" class="w-3.5 h-3.5"></i> Portal Internal (Guru & Bendahara)</a></div>
+                <div class="pt-3 text-emerald-300/70">Kepala RA: <strong class="text-white">Ika Nurhayati, S.Pd</strong></div>
+            </div>
+        </div>
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 mt-10 pt-6 border-t border-emerald-900 text-xs text-emerald-300/60 text-center">
+            © 2026–2027 RA Darunniyah • YPI Darunniyah Desa Sidorejo, Kec. Jetis, Mojokerto.
+        </div>
+    </footer>
+
+    <!-- Tombol Mengambang (Kembali ke Atas & WhatsApp) -->
+    <div class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-2.5">
+        <button id="btn-back-top" type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'})"
+                aria-label="Kembali ke atas"
+                class="hidden w-11 h-11 rounded-full bg-white text-emerald-900 border border-emerald-200 shadow-lg hover:bg-emerald-50 items-center justify-center transition">
+            <i data-lucide="arrow-up" class="w-5 h-5"></i>
+        </button>
+
+        <a href="https://wa.me/6285755016503?text=Assalamu'alaikum%20RA%20Darunniyah,%20saya%20ingin%20bertanya%20tentang%20pendaftaran%20siswa%20baru."
+           target="_blank"
+           class="inline-flex items-center gap-2.5 pl-4 pr-5 py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-xl shadow-emerald-900/30 border-2 border-white transition">
+            <i data-lucide="message-circle" class="w-5 h-5"></i>
+            <span class="hidden sm:inline">Tanya Panitia PPDB</span>
+            <span class="sm:hidden">Chat WA</span>
+        </a>
+    </div>
+
+    <!-- Modal Lightbox (Perbesar Foto) -->
+    <div id="lightbox" onclick="tutupLightbox()" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="max-w-4xl w-full bg-white rounded-3xl overflow-hidden shadow-2xl">
+            <div class="relative bg-slate-950 flex items-center justify-center max-h-[75vh]">
+                <img id="lightbox-img" src="" alt="" class="max-h-[75vh] w-auto object-contain">
+                <button onclick="tutupLightbox()" class="absolute top-3 right-3 w-10 h-10 rounded-full bg-black/60 hover:bg-black text-white flex items-center justify-center transition" aria-label="Tutup">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 sm:p-6">
+                <h3 id="lightbox-title" class="font-heading font-extrabold text-slate-900 text-lg sm:text-xl"></h3>
+                <p id="lightbox-desc" class="text-xs sm:text-sm text-slate-600 mt-1"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Aktifkan seluruh ikon vektor Lucide
+        lucide.createIcons();
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+            document.getElementById('menu-icon-open').classList.toggle('hidden');
+            document.getElementById('menu-icon-close').classList.toggle('hidden');
+        }
+
+        function toggleFaq(button) {
+            const answer = button.nextElementSibling;
+            const icon = button.querySelector('[data-lucide="chevron-down"], svg');
+            answer.classList.toggle('hidden');
+            if (icon) icon.classList.toggle('rotate-180');
+        }
+
+        function bukaLightbox(src, judul, deskripsi) {
+            document.getElementById('lightbox-img').src = src;
+            document.getElementById('lightbox-title').textContent = judul;
+            document.getElementById('lightbox-desc').textContent = deskripsi;
+            const modal = document.getElementById('lightbox');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function tutupLightbox() {
+            const modal = document.getElementById('lightbox');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') tutupLightbox();
+        });
+
+        // Tampilkan tombol Kembali ke Atas saat pengguna scroll ke bawah
+        window.addEventListener('scroll', function() {
+            const btn = document.getElementById('btn-back-top');
+            if (window.scrollY > 450) {
+                btn.classList.remove('hidden');
+                btn.classList.add('flex');
+            } else {
+                btn.classList.add('hidden');
+                btn.classList.remove('flex');
+            }
+        });
+
+        // Cegah klik ganda (double submit) pada formulir PPDB
+        const formPpdb = document.getElementById('form-ppdb');
+        if (formPpdb) {
+            formPpdb.addEventListener('submit', function() {
+                const btn = document.getElementById('btn-submit-ppdb');
+                btn.disabled = true;
+                btn.classList.add('opacity-75', 'cursor-not-allowed');
+                btn.innerHTML = '<span>Mengirim Pendaftaran...</span>';
+            });
+        }
+    </script>
+
+</body>
+</html>

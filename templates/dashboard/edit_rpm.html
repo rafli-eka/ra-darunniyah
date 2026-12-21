@@ -1,0 +1,75 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Edit RPM{% endblock %}
+{% block page_title %}Edit Rencana Pembelajaran Mingguan (RPM){% endblock %}
+
+{% block content %}
+    <div class="max-w-4xl bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-100">
+            <div>
+                <h2 class="text-base font-extrabold text-slate-900">Edit RPM: {{ r.topik }}</h2>
+                <p class="text-xs text-slate-500">Perbarui rincian tujuan pembelajaran, kegiatan mingguan, atau alat main.</p>
+            </div>
+            <a href="{{ url_for('kelola_rpm') }}" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                ← Kembali
+            </a>
+        </div>
+
+        <form method="POST" action="{{ url_for('edit_rpm', rpm_id=r.id) }}" class="grid sm:grid-cols-2 gap-4 text-sm">
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Semester *</label>
+                <select name="semester" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white">
+                    <option value="Semester 1 (Ganjil)" {% if r.semester == 'Semester 1 (Ganjil)' %}selected{% endif %}>Semester 1 (Ganjil)</option>
+                    <option value="Semester 2 (Genap)" {% if r.semester == 'Semester 2 (Genap)' %}selected{% endif %}>Semester 2 (Genap)</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Minggu Ke- *</label>
+                <input type="text" name="minggu_ke" value="{{ r.minggu_ke }}" required
+                    class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Kelompok Usia *</label>
+                <select name="kelompok" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white">
+                    <option value="RA A" {% if r.kelompok == 'RA A' %}selected{% endif %}>RA A (Usia 4-5 Tahun)</option>
+                    <option value="RA B" {% if r.kelompok == 'RA B' %}selected{% endif %}>RA B (Usia 5-6 Tahun)</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Topik / Subtopik *</label>
+                <input type="text" name="topik" value="{{ r.topik }}" required
+                    class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+
+            <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-600 mb-1">Tujuan / Capaian Pembelajaran *</label>
+                <textarea name="tujuan_pembelajaran" rows="4" required
+                    class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">{{ r.tujuan_pembelajaran }}</textarea>
+            </div>
+
+            <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-600 mb-1">Rencana Kegiatan Mingguan (Senin – Sabtu) *</label>
+                <textarea name="rencana_kegiatan" rows="5" required
+                    class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">{{ r.rencana_kegiatan }}</textarea>
+            </div>
+
+            <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-600 mb-1">Alat & Bahan Main (APE)</label>
+                <input type="text" name="alat_bahan" value="{{ r.alat_bahan or '' }}"
+                    class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+
+            <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
+                <a href="{{ url_for('kelola_rpm') }}" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-600 font-semibold">
+                    Batal
+                </a>
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-sm transition">
+                    Simpan Perubahan
+                </button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

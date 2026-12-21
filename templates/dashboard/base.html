@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Dashboard{% endblock %} - RA Darunniyah</title>
+    <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='images/logo-ra.jpeg') }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        h1, h2, h3, .font-heading { font-family: 'Nunito', sans-serif; }
+        @media print {
+            .no-print { display: none !important; }
+            .print-full { margin: 0 !important; padding: 0 !important; width: 100% !important; }
+        }
+    </style>
+</head>
+<body class="bg-[#F8FAF9] text-slate-800 antialiased">
+
+    <div class="min-h-screen flex">
+        <!-- Overlay HP -->
+        <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 hidden lg:hidden no-print"></div>
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-emerald-950 text-emerald-50 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shadow-xl lg:shadow-none no-print">
+            <!-- Logo -->
+            <div class="p-5 border-b border-emerald-900/80 flex items-center justify-between">
+                <a href="{{ url_for('dashboard') }}" class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-full bg-white p-0.5 shrink-0 overflow-hidden shadow border border-amber-400/50">
+                        <img src="{{ url_for('static', filename='images/logo-ra.jpeg') }}" alt="Logo RA Darunniyah" class="w-full h-full object-contain">
+                    </div>
+                    <div>
+                        <div class="font-heading font-extrabold text-white leading-tight text-base">RA DARUNNIYAH</div>
+                        <div class="text-[11px] text-emerald-300 font-medium">Portal Internal</div>
+                    </div>
+                </a>
+                <button onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded-lg text-emerald-300 hover:text-white hover:bg-emerald-900 transition" aria-label="Tutup Menu">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Profil Singkat User -->
+            <div class="px-5 py-4 border-b border-emerald-900/80 bg-emerald-900/35">
+                <div class="text-sm font-bold text-white truncate">{{ session.get('nama') }}</div>
+                <div class="text-xs text-emerald-300 mt-0.5 truncate">{{ session.get('jabatan') }}</div>
+                <span class="inline-flex items-center gap-1 mt-2 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-800/90 text-amber-300 border border-amber-400/20">
+                    <i data-lucide="shield" class="w-3 h-3"></i>
+                    {{ session.get('role') }}
+                </span>
+            </div>
+
+            <!-- Menu Navigasi Berdasarkan Role -->
+            <nav class="flex-1 p-3.5 space-y-1 text-sm font-medium overflow-y-auto">
+                <a href="{{ url_for('dashboard') }}"
+                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {% if active_menu == 'dashboard' %}bg-emerald-600 text-white font-bold shadow-sm{% else %}text-emerald-100/90 hover:bg-emerald-900/80 hover:text-white{% endif %}">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="{{ url_for('daftar_siswa') }}"
+                   class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl transition {% if active_menu == 'siswa' %}bg-emerald-600 text-white font-bold shadow-sm{% else %}text-emerald-100/90 hover:bg-emerald-900/80 hover:text-white{% endif %}">
+                    <span class="flex items-center gap-3">
+                        <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+                        <span>Daftar Siswa & PPDB</span>
+                    </span>
+                    {% if jumlah_ppdb_baru > 0 %}
+                    <span class="px-2 py-0.5 rounded-full bg-amber-400 text-emerald-950 text-[11px] font-extrabold leading-none shadow-sm" title="{{ jumlah_ppdb_baru }} calon pendaftar menunggu verifikasi">
+                        {{ jumlah_ppdb_baru }}
+                    </span>
+                    {% endif %}
+                </a>
+
+                {% if session.get('role') in ['admin', 'guru'] %}
+                <a href="{{ url_for('absensi_guru') }}"
+                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {% if active_menu == 'absensi' %}bg-emerald-600 text-white font-bold shadow-sm{% else %}text-emerald-100/90 hover:bg-emerald-900/80 hover:text-white{% endif %}">
+                    <i data-lucide="clock" class="w-4 h-4 shrink-0"></i>
+                    <span>Absensi Guru</span>
+                </a>
+
+                <a href="{{ url_for('jurnal_guru') }}"
+                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {% if active_menu == 'jurnal' %}bg-emerald-600 text-white font-bold shadow-sm{% else %}text-emerald-100/90 hover:bg-emerald-900/80 hover:text-white{% endif %}">
+                    <i data-lucide="book-open" class="w-4 h-4 shrink-0"></i>
+                    <span>Jurnal Guru</span>
+                </a>
+
+                <a href="{{ url_for('kelola_rpm') }}"
+                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {% if active_menu == 'rpm' %}bg-emerald-600 text-white font-bold shadow-sm{% else %}text-emerald-100/90 hover:bg-emerald-900/80 hover:text-white{% endif %}">
+                    <i data-lucide="clipboard-list" class="w-4 h-4 shrink-0"></i>
+                    <span>RPM Mingguan</span>
+                </a>
+                {% endif %}
+
+                {% if session.get('role') in ['admin', 'bendahara'] %}
+                <a href="{{ url_for('bendahara_keuangan') }}"
+                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {% if active_menu == 'keuangan' %}bg-emerald-600 text-white font-bold shadow-sm{% else %}text-emerald-100/90 hover:bg-emerald-900/80 hover:text-white{% endif %}">
+                    <i data-lucide="wallet" class="w-4 h-4 shrink-0"></i>
+                    <span>Bendahara Keuangan</span>
+                </a>
+                {% endif %}
+
+                <div class="pt-3 mt-3 border-t border-emerald-900/80 text-[10px] font-bold uppercase tracking-wider text-emerald-400 px-3.5 pb-1">
+                    Pengaturan
+                </div>
+
+                {% if session.get('role') == 'admin' %}
+                <a href="{{ url_for('kelola_konten') }}"
+                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {% if active_menu == 'konten' %}bg-emerald-600 text-white font-bold shadow-sm{% else %}text-emerald-100/90 hover:bg-emerald-900/80 hover:text-white{% endif %}">
+                    <i data-lucide="newspaper" class="w-4 h-4 shrink-0"></i>
+                    <span>Berita & Galeri</span>
+                </a>
+
+                <a href="{{ url_for('kelola_akun') }}"
+                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {% if active_menu == 'akun' %}bg-emerald-600 text-white font-bold shadow-sm{% else %}text-emerald-100/90 hover:bg-emerald-900/80 hover:text-white{% endif %}">
+                    <i data-lucide="user-cog" class="w-4 h-4 shrink-0"></i>
+                    <span>Kelola Akun Guru</span>
+                </a>
+
+                <a href="{{ url_for('backup_database') }}"
+                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-emerald-100/90 hover:bg-emerald-900/80 hover:text-white transition">
+                    <i data-lucide="hard-drive-download" class="w-4 h-4 shrink-0"></i>
+                    <span>Backup Database</span>
+                </a>
+                {% endif %}
+
+                <a href="{{ url_for('ganti_password') }}"
+                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {% if active_menu == 'password' %}bg-emerald-600 text-white font-bold shadow-sm{% else %}text-emerald-100/90 hover:bg-emerald-900/80 hover:text-white{% endif %}">
+                    <i data-lucide="key-round" class="w-4 h-4 shrink-0"></i>
+                    <span>Ganti Password</span>
+                </a>
+            </nav>
+
+            <!-- Bawah Sidebar -->
+            <div class="p-3.5 border-t border-emerald-900/80 space-y-1 text-sm">
+                <a href="{{ url_for('index') }}" class="flex items-center gap-3 px-3.5 py-2 rounded-xl text-emerald-200 hover:bg-emerald-900/80 hover:text-white transition">
+                    <i data-lucide="globe" class="w-4 h-4 shrink-0"></i>
+                    <span>Lihat Website Publik</span>
+                </a>
+                <a href="{{ url_for('logout') }}" class="flex items-center gap-3 px-3.5 py-2 rounded-xl text-rose-300 hover:bg-rose-950/70 hover:text-rose-200 font-semibold transition">
+                    <i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
+                    <span>Keluar (Logout)</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Konten Utama -->
+        <div class="flex-1 flex flex-col min-w-0 print-full">
+            <!-- Header Atas -->
+            <header class="bg-white/95 backdrop-blur border-b border-slate-200/80 px-4 sm:px-6 py-3.5 flex items-center justify-between sticky top-0 z-20 no-print">
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl bg-emerald-50 text-emerald-900 hover:bg-emerald-100 transition" aria-label="Buka Menu">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <h1 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">{% block page_title %}Dashboard{% endblock %}</h1>
+                </div>
+                <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-600 font-medium">
+                    <span class="hidden sm:inline">Assalamu'alaikum,</span>
+                    <span class="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-100 font-bold text-emerald-800 truncate max-w-[160px] sm:max-w-none">
+                        {{ session.get('nama') }}
+                    </span>
+                </div>
+            </header>
+
+            <!-- Area Isi Halaman -->
+            <main class="p-4 sm:p-6 flex-1">
+                <!-- Flash Messages (Bisa Ditutup) -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="mb-5 space-y-2 no-print">
+                            {% for category, message in messages %}
+                                <div class="flash-toast flex items-center justify-between gap-3 p-4 rounded-2xl text-sm font-medium border shadow-sm
+                                    {% if category == 'success' %} bg-emerald-50 border-emerald-200 text-emerald-900
+                                    {% elif category == 'error' %} bg-rose-50 border-rose-200 text-rose-900
+                                    {% else %} bg-amber-50 border-amber-200 text-amber-900 {% endif %}"
+                                    data-category="{{ category }}">
+                                    <div class="flex items-center gap-2.5">
+                                        {% if category == 'success' %}
+                                            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0"></i>
+                                        {% elif category == 'error' %}
+                                            <i data-lucide="alert-circle" class="w-5 h-5 text-rose-600 shrink-0"></i>
+                                        {% else %}
+                                            <i data-lucide="info" class="w-5 h-5 text-amber-600 shrink-0"></i>
+                                        {% endif %}
+                                        <span>{{ message }}</span>
+                                    </div>
+                                    <button type="button" onclick="this.parentElement.remove()" class="p-1 rounded-lg hover:bg-black/5 shrink-0" aria-label="Tutup">
+                                        <i data-lucide="x" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebar-overlay').classList.toggle('hidden');
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // 1. Otomatis sisipkan token CSRF ke semua form POST
+            const meta = document.querySelector('meta[name="csrf-token"]');
+            const token = meta ? meta.getAttribute('content') : null;
+
+            document.querySelectorAll('form').forEach(function(form) {
+                if ((form.getAttribute('method') || '').toUpperCase() === 'POST') {
+                    if (token && !form.querySelector('input[name="csrf_token"]')) {
+                        const input = document.createElement('input');
+                        input.type = 'hidden';
+                        input.name = 'csrf_token';
+                        input.value = token;
+                        form.appendChild(input);
+                    }
+
+                    // 2. Cegah klik ganda (double submit) pada tombol simpan/hapus
+                    form.addEventListener('submit', function(e) {
+                        if (e.defaultPrevented) return;
+                        const btn = form.querySelector('button[type="submit"]');
+                        if (btn && !btn.disabled) {
+                            btn.disabled = true;
+                            btn.classList.add('opacity-70', 'cursor-not-allowed');
+                            btn.dataset.originalText = btn.textContent;
+                            btn.textContent = 'Memproses...';
+                        }
+                    });
+                }
+            });
+
+            // 3. Sembunyikan otomatis notifikasi sukses/info setelah 6 detik (error tetap tampil)
+            document.querySelectorAll('.flash-toast').forEach(function(el) {
+                if (el.dataset.category !== 'error') {
+                    setTimeout(function() {
+                        el.style.transition = 'opacity 0.4s ease';
+                        el.style.opacity = '0';
+                        setTimeout(function() { el.remove(); }, 400);
+                    }, 6000);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+# Matikan daftar isi folder & eksekusi skrip di folder uploads
+Options -Indexes -ExecCGI
+
+# Blokir eksekusi PHP jika berjalan di server Apache/cPanel
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>
+
+# Hanya izinkan akses file gambar resmi
+<FilesMatch "\.(?!(jpg|jpeg|png|webp)$)[^.]+$">
+    Require all denied
+</FilesMatch>

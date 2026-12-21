@@ -1,0 +1,16 @@
+# Database & Kunci Rahasia
+*.db
+*.sqlite
+*.sqlite3
+.secret_key
+.env
+
+# Lingkungan Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# File unggahan pengguna (kecuali aturan keamanan .htaccess)
+static/uploads/*
+!static/uploads/.htaccess

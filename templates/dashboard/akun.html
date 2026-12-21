@@ -1,0 +1,118 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Kelola Akun Guru{% endblock %}
+{% block page_title %}Kelola Akun Guru & Staf{% endblock %}
+
+{% block content %}
+    <!-- Form Tambah Akun Baru -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm mb-6">
+        <h2 class="text-base font-extrabold text-slate-900 mb-1">Tambah Akun Pengguna Baru</h2>
+        <p class="text-xs text-slate-500 mb-4">Buat akun login untuk Dewan Guru, Bendahara, atau Admin tambahan tanpa perlu mengubah kode.</p>
+
+        <form method="POST" action="{{ url_for('tambah_akun') }}" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Nama Lengkap & Gelar *</label>
+                <input type="text" name="nama" required placeholder="Contoh: Ustadzah Dewi Lestari, S.Pd"
+                    class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Jabatan *</label>
+                <input type="text" name="jabatan" required placeholder="Contoh: Wali Kelas Kelompok B"
+                    class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Hak Akses (Role) *</label>
+                <select name="role" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white">
+                    <option value="guru">Guru (Absensi, Jurnal, RPM, Lihat Siswa)</option>
+                    <option value="bendahara">Bendahara (Keuangan SPP, Lihat Siswa)</option>
+                    <option value="admin">Admin / Kepala RA (Akses Penuh)</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Username Login *</label>
+                <input type="text" name="username" required placeholder="Contoh: dewi_ra (tanpa spasi)"
+                    class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Password Awal *</label>
+                <input type="password" name="password" required minlength="6" placeholder="Minimal 6 karakter"
+                    class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+
+            <div class="flex items-end">
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-sm transition">
+                    + Buat Akun
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Tabel Daftar Akun -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100">
+            <h2 class="font-extrabold text-slate-900 text-base">Daftar Pengguna Portal Internal</h2>
+            <p class="text-xs text-slate-500">Total {{ daftar_akun|length }} akun terdaftar.</p>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+                <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                    <tr>
+                        <th class="px-4 py-3">Nama & Jabatan</th>
+                        <th class="px-4 py-3">Username</th>
+                        <th class="px-4 py-3">Role</th>
+                        <th class="px-4 py-3 text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for u in daftar_akun %}
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="px-4 py-3">
+                            <div class="font-bold text-slate-900">
+                                {{ u.nama }}
+                                {% if u.id == session.get('user_id') %}
+                                    <span class="ml-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Anda</span>
+                                {% endif %}
+                            </div>
+                            <div class="text-xs text-slate-500">{{ u.jabatan or '-' }}</div>
+                        </td>
+                        <td class="px-4 py-3 font-mono text-xs text-slate-700">{{ u.username }}</td>
+                        <td class="px-4 py-3">
+                            {% if u.role == 'admin' %}
+                                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Admin</span>
+                            {% elif u.role == 'bendahara' %}
+                                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Bendahara</span>
+                            {% else %}
+                                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800">Guru</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-4 py-3 text-right">
+                            <div class="inline-flex items-center gap-1.5">
+                                <form method="POST" action="{{ url_for('reset_password_akun', user_id=u.id) }}"
+                                      onsubmit="return confirm('Reset password akun {{ u.username }} menjadi ra123456?')">
+                                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition">
+                                        Reset Password
+                                    </button>
+                                </form>
+
+                                {% if u.id != session.get('user_id') %}
+                                <form method="POST" action="{{ url_for('hapus_akun', user_id=u.id) }}"
+                                      onsubmit="return confirm('Yakin ingin menghapus akun {{ u.nama }}?')">
+                                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">
+                                        Hapus
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

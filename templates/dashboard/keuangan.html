@@ -1,0 +1,438 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Bendahara Keuangan{% endblock %}
+{% block page_title %}Bendahara Keuangan & SPP{% endblock %}
+
+{% block content %}
+    <!-- Kartu Ringkasan Keuangan -->
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Pemasukan ({{ filter_bulan }})</div>
+            <div class="font-heading text-2xl font-black text-emerald-700 mt-1">{{ ringkasan.masuk_bulan | rupiah }}</div>
+            <div class="text-xs text-slate-500 mt-1">SPP, PPDB & kas masuk</div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Pengeluaran ({{ filter_bulan }})</div>
+            <div class="font-heading text-2xl font-black text-rose-600 mt-1">{{ ringkasan.keluar_bulan | rupiah }}</div>
+            <div class="text-xs text-slate-500 mt-1">Operasional & belanja RA</div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Selisih Bulan Ini</div>
+            <div class="font-heading text-2xl font-black {% if ringkasan.selisih_bulan >= 0 %}text-sky-700{% else %}text-rose-700{% endif %} mt-1">
+                {{ ringkasan.selisih_bulan | rupiah }}
+            </div>
+            <div class="text-xs text-slate-500 mt-1">Pemasukan - pengeluaran</div>
+        </div>
+
+        <div class="bg-gradient-to-br from-emerald-900 to-teal-900 text-white p-5 rounded-2xl shadow-sm">
+            <div class="text-xs font-bold uppercase tracking-wider text-emerald-200">Total Saldo Kas RA</div>
+            <div class="font-heading text-2xl font-black text-amber-300 mt-1">{{ ringkasan.saldo_total | rupiah }}</div>
+            <div class="text-xs text-emerald-200 mt-1">Akumulasi seluruh kas</div>
+        </div>
+    </div>
+
+    <!-- Dua Form Pencatatan: SPP Siswa & Kas Operasional -->
+    <div class="grid lg:grid-cols-2 gap-5 mb-6 no-print">
+        <!-- Form 1: Pembayaran Siswa -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+            <div class="mb-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Pemasukan Siswa</span>
+                <h2 class="text-base font-extrabold text-slate-900">Catat Pembayaran SPP / Iuran Siswa</h2>
+            </div>
+
+            <form method="POST" action="{{ url_for('tambah_keuangan') }}" class="grid sm:grid-cols-2 gap-3 text-sm">
+                <input type="hidden" name="jenis" value="Masuk">
+
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Pilih Siswa Aktif *</label>
+                    <select name="siswa_id" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="">-- Pilih Nama Siswa --</option>
+                        {% for s in daftar_siswa_aktif %}
+                        <option value="{{ s.id }}">{{ s.nama_lengkap }} ({{ s.kelompok }} - {{ s.nis or 'Tanpa NIS' }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Kategori Pembayaran *</label>
+                    <select name="kategori" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white">
+                        <option value="SPP Bulanan">SPP Bulanan</option>
+                        <option value="Uang Pendaftaran / PPDB">Uang Pendaftaran / PPDB</option>
+                        <option value="Seragam & Buku">Seragam & Buku</option>
+                        <option value="Kegiatan / Outing Class">Kegiatan / Outing Class</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Untuk Bulan (SPP)</label>
+                    <input type="month" name="bulan_spp" value="{{ filter_bulan }}"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Bayar *</label>
+                    <input type="date" name="tanggal" value="{{ hari_ini }}" required
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Nominal (Rp) *</label>
+                    <input type="number" name="nominal" min="1000" step="500" required placeholder="Contoh: 100000"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Keterangan (Opsional)</label>
+                    <input type="text" name="keterangan" placeholder="Contoh: Tunai / Transfer BCA atas nama wali murid"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div class="sm:col-span-2 pt-1">
+                    <button type="submit" class="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-sm transition">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                        Simpan Pembayaran Siswa
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Form 2: Kas Umum -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+            <div class="mb-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Kas Operasional</span>
+                <h2 class="text-base font-extrabold text-slate-900">Catat Pemasukan Lain / Pengeluaran RA</h2>
+            </div>
+
+            <form method="POST" action="{{ url_for('tambah_keuangan') }}" class="grid sm:grid-cols-2 gap-3 text-sm">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Jenis Transaksi *</label>
+                    <select name="jenis" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white">
+                        <option value="Keluar">Pengeluaran (Kas Keluar)</option>
+                        <option value="Masuk">Pemasukan (Kas Masuk)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Kategori *</label>
+                    <select name="kategori" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white">
+                        <option value="Honor / Bisyaroh Guru">Honor / Bisyaroh Guru</option>
+                        <option value="ATK & Alat Peraga (APE)">ATK & Alat Peraga (APE)</option>
+                        <option value="Listrik, Air & Internet">Listrik, Air & Internet</option>
+                        <option value="Konsumsi & Kegiatan">Konsumsi & Kegiatan</option>
+                        <option value="Dana BOS / Bantuan Yayasan">Dana BOS / Bantuan Yayasan</option>
+                        <option value="Infak / Donasi">Infak / Donasi</option>
+                        <option value="Lain-lain">Lain-lain</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal *</label>
+                    <input type="date" name="tanggal" value="{{ hari_ini }}" required
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Nominal (Rp) *</label>
+                    <input type="number" name="nominal" min="1000" step="500" required placeholder="Contoh: 250000"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Uraian / Keterangan *</label>
+                    <textarea name="keterangan" rows="3" required placeholder="Contoh: Pembelian kertas origami, spidol papan tulis, dan alat kebersihan kelas."
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                </div>
+
+                <div class="sm:col-span-2 pt-1">
+                    <button type="submit" class="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold shadow-sm transition">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        Simpan Transaksi Kas
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Pemantauan Status SPP Bulanan Siswa Aktif -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden mb-6">
+        <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+                <h2 class="font-extrabold text-slate-900 text-base">Status Pembayaran SPP Bulan {{ filter_bulan }}</h2>
+                <p class="text-xs text-slate-600">Pantau siswa yang sudah lunas dan kirim pengingat WhatsApp untuk yang belum bayar.</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-bold">
+                <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Lunas: {{ jumlah_lunas }}</span>
+                <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">Belum Bayar: {{ jumlah_belum_bayar }}</span>
+            </div>
+        </div>
+
+        <!-- KARTU SPP KHUSUS LAYAR HP (md:hidden) -->
+        <div class="md:hidden divide-y divide-slate-100 no-print">
+            {% for item in status_spp %}
+            <div class="p-4 flex flex-col gap-3">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <div class="font-extrabold text-slate-900">{{ item.nama_lengkap }}</div>
+                        <div class="text-xs text-slate-600">{{ item.kelompok }} • Wali: {{ item.nama_ortu }}</div>
+                    </div>
+                    {% if item.id_transaksi %}
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 shrink-0">
+                            Lunas ({{ item.nominal_spp | rupiah }})
+                        </span>
+                    {% else %}
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 shrink-0">
+                            Belum Bayar
+                        </span>
+                    {% endif %}
+                </div>
+
+                <div>
+                    {% if item.id_transaksi %}
+                        <a href="{{ url_for('cetak_kuitansi', transaksi_id=item.id_transaksi) }}" target="_blank"
+                           class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">
+                            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                            Cetak Kuitansi SPP
+                        </a>
+                    {% else %}
+                        <a href="{{ item.no_wa | wa_link }}?text=Assalamu'alaikum%20{{ item.nama_ortu | urlencode }},%20mengingatkan%20pembayaran%20SPP%20ananda%20{{ item.nama_lengkap | urlencode }}%20untuk%20bulan%20{{ filter_bulan }}%20di%20RA%20Darunniyah.%20Terima%20kasih."
+                           target="_blank"
+                           class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition">
+                            <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                            Ingatkan via WhatsApp
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+            <div class="p-8 text-center text-slate-500 text-sm">Belum ada data siswa aktif.</div>
+            {% endfor %}
+        </div>
+
+        <!-- TABEL SPP KHUSUS LAPTOP & CETAK (hidden md:block print:block) -->
+        <div class="hidden md:block print:block overflow-x-auto">
+            <table class="w-full text-sm text-left">
+                <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                    <tr>
+                        <th class="px-4 py-3">Siswa</th>
+                        <th class="px-4 py-3">Kelompok</th>
+                        <th class="px-4 py-3">Orang Tua</th>
+                        <th class="px-4 py-3">Status SPP</th>
+                        <th class="px-4 py-3 text-right no-print">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for item in status_spp %}
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="px-4 py-3.5">
+                            <div class="font-bold text-slate-900">{{ item.nama_lengkap }}</div>
+                            <div class="text-xs text-slate-500 font-mono">NIS: {{ item.nis or '-' }}</div>
+                        </td>
+                        <td class="px-4 py-3.5">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-50 text-sky-700">{{ item.kelompok }}</span>
+                        </td>
+                        <td class="px-4 py-3.5 text-slate-700">{{ item.nama_ortu }}</td>
+                        <td class="px-4 py-3.5">
+                            {% if item.id_transaksi %}
+                                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                                    Lunas ({{ item.nominal_spp | rupiah }})
+                                </span>
+                            {% else %}
+                                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                                    Belum Bayar
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td class="px-4 py-3.5 text-right no-print">
+                            {% if item.id_transaksi %}
+                                <a href="{{ url_for('cetak_kuitansi', transaksi_id=item.id_transaksi) }}" target="_blank"
+                                   class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">
+                                    <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                                    Kuitansi
+                                </a>
+                            {% else %}
+                                <a href="{{ item.no_wa | wa_link }}?text=Assalamu'alaikum%20{{ item.nama_ortu | urlencode }},%20mengingatkan%20pembayaran%20SPP%20ananda%20{{ item.nama_lengkap | urlencode }}%20untuk%20bulan%20{{ filter_bulan }}%20di%20RA%20Darunniyah.%20Terima%20kasih."
+                                   target="_blank"
+                                   class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition">
+                                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                                    Ingatkan WA
+                                </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="px-4 py-8 text-center text-slate-500">Belum ada data siswa aktif.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Buku Kas / Riwayat Transaksi Bulanan -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+                <h2 class="font-extrabold text-slate-900 text-base">Buku Kas & Riwayat Transaksi ({{ filter_bulan }})</h2>
+                <p class="text-xs text-slate-600">Menampilkan {{ transaksi|length }} transaksi.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 no-print">
+                <form method="GET" action="{{ url_for('bendahara_keuangan') }}" class="flex flex-wrap items-center gap-2">
+                    <input type="month" name="bulan" value="{{ filter_bulan }}"
+                        class="px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                    <select name="jenis" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                        <option value="">Semua Jenis</option>
+                        <option value="Masuk" {% if filter_jenis == 'Masuk' %}selected{% endif %}>Pemasukan</option>
+                        <option value="Keluar" {% if filter_jenis == 'Keluar' %}selected{% endif %}>Pengeluaran</option>
+                    </select>
+                    <button type="submit" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold transition">
+                        Filter
+                    </button>
+                </form>
+                <a href="{{ url_for('export_keuangan', bulan=filter_bulan, jenis=filter_jenis) }}"
+                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-sm font-bold transition">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    Excel
+                </a>
+                <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-bold transition">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    Cetak
+                </button>
+            </div>
+        </div>
+
+        <!-- KARTU BUKU KAS KHUSUS LAYAR HP (md:hidden) -->
+        <div class="md:hidden divide-y divide-slate-100 no-print">
+            {% for t in transaksi %}
+            <div class="p-4 space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <div class="text-xs text-slate-500 font-medium">{{ t.tanggal }}</div>
+                        <div class="font-extrabold text-slate-900 text-sm mt-0.5">
+                            {{ t.kategori }}
+                            {% if t.nama_siswa %}
+                                <span class="text-emerald-700">• {{ t.nama_siswa }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <div class="font-extrabold text-sm {% if t.jenis == 'Masuk' %}text-emerald-700{% else %}text-rose-600{% endif %}">
+                            {% if t.jenis == 'Masuk' %}+{% else %}-{% endif %} {{ t.nominal | rupiah }}
+                        </div>
+                        <span class="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold {% if t.jenis == 'Masuk' %}bg-emerald-100 text-emerald-800{% else %}bg-rose-100 text-rose-800{% endif %}">
+                            {{ t.jenis }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="text-xs text-slate-600">
+                    {% if t.bulan_spp %}SPP {{ t.bulan_spp }} • {% endif %}
+                    {{ t.keterangan or '-' }} • Oleh: {{ t.dicatat_oleh or 'Bendahara' }}
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                    {% if t.jenis == 'Masuk' %}
+                    <a href="{{ url_for('cetak_kuitansi', transaksi_id=t.id) }}" target="_blank"
+                       class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">
+                        <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                        Kuitansi
+                    </a>
+                    {% endif %}
+                    <a href="{{ url_for('edit_keuangan', transaksi_id=t.id) }}"
+                       class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/70 text-xs font-bold transition">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        Edit
+                    </a>
+                    <form method="POST" action="{{ url_for('hapus_keuangan', transaksi_id=t.id) }}"
+                          onsubmit="return confirm('Yakin ingin menghapus transaksi {{ t.kategori }} sebesar {{ t.nominal | rupiah }}?')">
+                        <button type="submit" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/70 text-xs font-bold transition">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            Hapus
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% else %}
+            <div class="p-10 text-center text-slate-500 text-sm">
+                Belum ada transaksi keuangan pada bulan {{ filter_bulan }}.
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- TABEL BUKU KAS KHUSUS LAPTOP & CETAK (hidden md:block print:block) -->
+        <div class="hidden md:block print:block overflow-x-auto">
+            <table class="w-full text-sm text-left">
+                <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                    <tr>
+                        <th class="px-4 py-3">Tanggal</th>
+                        <th class="px-4 py-3">Kategori & Uraian</th>
+                        <th class="px-4 py-3">Jenis</th>
+                        <th class="px-4 py-3 text-right">Nominal</th>
+                        <th class="px-4 py-3 text-right no-print">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for t in transaksi %}
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="px-4 py-3.5 text-slate-600 font-medium whitespace-nowrap">{{ t.tanggal }}</td>
+                        <td class="px-4 py-3.5">
+                            <div class="font-bold text-slate-900">
+                                {{ t.kategori }}
+                                {% if t.nama_siswa %}
+                                    <span class="text-emerald-700 font-semibold">• {{ t.nama_siswa }} ({{ t.kelompok }})</span>
+                                {% endif %}
+                            </div>
+                            <div class="text-xs text-slate-500">
+                                {% if t.bulan_spp %}SPP Bulan {{ t.bulan_spp }} • {% endif %}
+                                {{ t.keterangan or '-' }} • Dicatat: {{ t.dicatat_oleh or 'Bendahara' }}
+                            </div>
+                        </td>
+                        <td class="px-4 py-3.5">
+                            {% if t.jenis == 'Masuk' %}
+                                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Masuk</span>
+                            {% else %}
+                                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800">Keluar</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-4 py-3.5 text-right font-extrabold whitespace-nowrap {% if t.jenis == 'Masuk' %}text-emerald-700{% else %}text-rose-600{% endif %}">
+                            {% if t.jenis == 'Masuk' %}+{% else %}-{% endif %} {{ t.nominal | rupiah }}
+                        </td>
+                        <td class="px-4 py-3.5 text-right whitespace-nowrap no-print">
+                            <div class="inline-flex items-center gap-2">
+                                {% if t.jenis == 'Masuk' %}
+                                <a href="{{ url_for('cetak_kuitansi', transaksi_id=t.id) }}" target="_blank"
+                                   class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">
+                                    <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                                    Kuitansi
+                                </a>
+                                {% endif %}
+                                <a href="{{ url_for('edit_keuangan', transaksi_id=t.id) }}"
+                                   class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/60 text-xs font-bold transition">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                    Edit
+                                </a>
+                                <form method="POST" action="{{ url_for('hapus_keuangan', transaksi_id=t.id) }}"
+                                      onsubmit="return confirm('Yakin ingin menghapus transaksi {{ t.kategori }} sebesar {{ t.nominal | rupiah }}?')">
+                                    <button type="submit" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/60 text-xs font-bold transition">
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                        Hapus
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="px-4 py-10 text-center text-slate-500">
+                            Belum ada transaksi keuangan pada bulan {{ filter_bulan }}.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk Portal Internal - RA Darunniyah</title>
+    <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='images/logo-ra.jpeg') }}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        h1, h2, h3, .font-heading { font-family: 'Nunito', sans-serif; }
+        .bg-islamic-pattern {
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.06' stroke-width='1'%3E%3Cpath d='M30 0L60 30L30 60L0 30Z'/%3E%3Ccircle cx='30' cy='30' r='8'/%3E%3C/g%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-[#FFFDF7] text-slate-800 antialiased flex items-center justify-center p-4 sm:p-6">
+
+    <!-- Kontainer Split-Screen Utama -->
+    <div class="w-full max-w-5xl bg-white rounded-[2rem] shadow-2xl shadow-emerald-950/10 border border-emerald-100 overflow-hidden grid lg:grid-cols-12">
+
+        <!-- PANEL KIRI (Visual & Identitas Lembaga — Tampil di Laptop/Desktop) -->
+        <div class="hidden lg:flex lg:col-span-6 relative bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 bg-islamic-pattern text-white p-10 flex-col justify-between overflow-hidden">
+            <!-- Cahaya dekoratif halus -->
+            <div class="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-amber-400/15 blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-20 w-72 h-72 rounded-full bg-emerald-400/15 blur-3xl pointer-events-none"></div>
+
+            <!-- Header Identitas -->
+            <div class="relative z-10">
+                <a href="{{ url_for('index') }}" class="inline-flex items-center gap-3.5 group">
+                    <div class="w-12 h-12 rounded-full bg-white p-1 shadow-md border-2 border-amber-400/70 shrink-0 overflow-hidden">
+                        <img src="{{ url_for('static', filename='images/logo-ra.jpeg') }}" alt="Logo RA Darunniyah" class="w-full h-full object-contain">
+                    </div>
+                    <div>
+                        <div class="font-heading font-black text-lg leading-tight tracking-tight text-white">RA DARUNNIYAH</div>
+                        <div class="text-xs text-emerald-200 font-medium">YPI Darunniyah • Terakreditasi B</div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Tengah: Foto Mini + Slogan -->
+            <div class="relative z-10 my-8">
+                <div class="rounded-2xl overflow-hidden border-2 border-white/20 shadow-xl mb-6 aspect-[16/9] bg-emerald-950">
+                    <img src="{{ url_for('static', filename='images/wisuda-ra.jpeg') }}"
+                         alt="Keluarga Besar RA Darunniyah"
+                         class="w-full h-full object-cover object-center">
+                </div>
+
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400 text-emerald-950 text-[11px] font-extrabold uppercase tracking-wider mb-3">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                    Sistem Administrasi Terpadu
+                </span>
+                <h2 class="font-heading text-2xl font-black leading-snug text-white mb-2">
+                    Portal Kerja Kepala RA, Dewan Guru & Bendahara
+                </h2>
+                <p class="text-sm text-emerald-100/90 leading-relaxed">
+                    Kelola absensi harian, jurnal KBM, penyusunan RPM, data siswa PPDB, hingga pelaporan SPP dalam satu ruang kerja yang rapi dan aman.
+                </p>
+            </div>
+
+            <!-- Footer Panel Kiri -->
+            <div class="relative z-10 pt-4 border-t border-white/15 flex items-center justify-between text-xs text-emerald-200/80">
+                <span>Desa Sidorejo, Kec. Jetis, Mojokerto</span>
+                <span class="font-semibold text-amber-300">radarunniyah.sch.id</span>
+            </div>
+        </div>
+
+        <!-- PANEL KANAN (Formulir Login — Tampil di HP & Desktop) -->
+        <div class="lg:col-span-6 p-7 sm:p-10 lg:p-12 flex flex-col justify-center">
+
+            <!-- Header Logo Khusus Layar HP/Tablet -->
+            <div class="lg:hidden flex items-center gap-3 mb-7 pb-5 border-b border-slate-100">
+                <div class="w-12 h-12 rounded-full bg-white p-1 shadow-sm border border-emerald-200 overflow-hidden shrink-0">
+                    <img src="{{ url_for('static', filename='images/logo-ra.jpeg') }}" alt="Logo RA Darunniyah" class="w-full h-full object-contain">
+                </div>
+                <div>
+                    <div class="font-heading font-black text-emerald-950 text-lg leading-tight">RA DARUNNIYAH</div>
+                    <div class="text-xs text-slate-500">Portal Administrasi & Guru</div>
+                </div>
+            </div>
+
+            <!-- Judul Form -->
+            <div class="mb-6">
+                <h1 class="font-heading text-2xl sm:text-3xl font-black text-slate-900">Masuk ke Portal</h1>
+                <p class="text-sm text-slate-500 mt-1">Silakan masuk menggunakan akun Admin, Guru, atau Bendahara Anda.</p>
+            </div>
+
+            <!-- Notifikasi Flash -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="mb-5 space-y-2">
+                        {% for category, message in messages %}
+                            <div class="flex items-start justify-between gap-2.5 p-3.5 rounded-xl text-xs sm:text-sm font-medium border
+                                {% if category == 'success' %} bg-emerald-50 border-emerald-200 text-emerald-900
+                                {% elif category == 'error' %} bg-rose-50 border-rose-200 text-rose-900
+                                {% else %} bg-amber-50 border-amber-200 text-amber-900 {% endif %}">
+                                <div class="flex items-start gap-2">
+                                    {% if category == 'error' %}
+                                        <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i>
+                                    {% else %}
+                                        <i data-lucide="info" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+                                    {% endif %}
+                                    <span>{{ message }}</span>
+                                </div>
+                                <button type="button" onclick="this.parentElement.remove()" class="p-0.5 rounded hover:bg-black/5 shrink-0" aria-label="Tutup">
+                                    <i data-lucide="x" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <!-- Form Login -->
+            <form id="form-login" action="{{ url_for('login') }}" method="POST" class="space-y-4">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div>
+                    <label for="username" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Username</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+                            <i data-lucide="user" class="w-4 h-4"></i>
+                        </span>
+                        <input id="username" type="text" name="username" required autofocus autocomplete="username" placeholder="Masukkan username Anda"
+                            class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 transition">
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="password" class="block text-xs font-bold uppercase tracking-wider text-slate-600">Password</label>
+                    </div>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+                            <i data-lucide="lock" class="w-4 h-4"></i>
+                        </span>
+                        <input id="password" type="password" name="password" required autocomplete="current-password" placeholder="Masukkan password Anda"
+                            class="w-full pl-10 pr-11 py-3 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 transition">
+                        <!-- Tombol Lihat / Sembunyikan Password -->
+                        <button type="button" onclick="togglePassword()" aria-label="Lihat atau sembunyikan password"
+                                class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-emerald-700 transition">
+                            <i id="icon-eye" data-lucide="eye" class="w-4 h-4"></i>
+                            <i id="icon-eye-off" data-lucide="eye-off" class="w-4 h-4 hidden"></i>
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-1.5">Lupa password? Hubungi Admin / Kepala RA untuk reset akun.</p>
+                </div>
+
+                <button id="btn-login" type="submit"
+                        class="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-sm shadow-lg shadow-emerald-900/15 transition">
+                    <i data-lucide="log-in" class="w-4 h-4"></i>
+                    <span>Masuk Sekarang</span>
+                </button>
+            </form>
+
+            <!-- Akun Percobaan Model Lipat (Hapus blok <details> ini saat resmi online) -->
+             {% if config.DEBUG %}
+            <details class="mt-6 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 text-xs text-slate-600">
+                <summary class="cursor-pointer font-bold text-slate-700 flex items-center justify-between list-none">
+                    <span class="inline-flex items-center gap-1.5">
+                        <i data-lucide="key-round" class="w-3.5 h-3.5 text-emerald-700"></i>
+                        Lihat Akun Demo (Tahap Uji Coba)
+                    </span>
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400"></i>
+                </summary>
+                <div class="mt-2.5 pt-2.5 border-t border-slate-200/70 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span><strong class="text-emerald-800">Admin/Kepala RA:</strong> <code>admin</code> / <code>admin123</code></span>
+                        <button type="button" onclick="isiDemo('admin', 'admin123')" class="text-[11px] font-bold text-emerald-700 hover:underline">Isi</button>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span><strong class="text-sky-700">Guru:</strong> <code>guru1</code> / <code>guru123</code></span>
+                        <button type="button" onclick="isiDemo('guru1', 'guru123')" class="text-[11px] font-bold text-emerald-700 hover:underline">Isi</button>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span><strong class="text-amber-700">Bendahara:</strong> <code>bendahara</code> / <code>bendahara123</code></span>
+                        <button type="button" onclick="isiDemo('bendahara', 'bendahara123')" class="text-[11px] font-bold text-emerald-700 hover:underline">Isi</button>
+                    </div>
+                </div>
+            </details>
+            {% endif %}
+
+            <!-- Tautan Kembali -->
+            <div class="mt-6 pt-5 border-t border-slate-100 text-center">
+                <a href="{{ url_for('index') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 hover:text-emerald-700 transition">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    Kembali ke Halaman Publik
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        function togglePassword() {
+            const input = document.getElementById('password');
+            const eye = document.getElementById('icon-eye');
+            const eyeOff = document.getElementById('icon-eye-off');
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                eye.classList.add('hidden');
+                eyeOff.classList.remove('hidden');
+            } else {
+                input.type = 'password';
+                eye.classList.remove('hidden');
+                eyeOff.classList.add('hidden');
+            }
+        }
+
+        function isiDemo(user, pass) {
+            document.getElementById('username').value = user;
+            document.getElementById('password').value = pass;
+            document.getElementById('username').focus();
+        }
+
+        document.getElementById('form-login').addEventListener('submit', function() {
+            const btn = document.getElementById('btn-login');
+            btn.disabled = true;
+            btn.classList.add('opacity-75', 'cursor-not-allowed');
+            btn.innerHTML = '<span>Memverifikasi...</span>';
+        });
+    </script>
+</body>
+</html>

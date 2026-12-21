@@ -1,0 +1,266 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Daftar Siswa & PPDB{% endblock %}
+{% block page_title %}Daftar Siswa & PPDB{% endblock %}
+
+{% block content %}
+    <!-- Baris Filter & Tombol Tambah -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm mb-5 no-print">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <form method="GET" action="{{ url_for('daftar_siswa') }}" class="grid sm:flex sm:flex-wrap items-center gap-2.5 flex-1">
+                <input type="text" name="q" value="{{ filter_q }}" placeholder="Cari nama siswa / orang tua..."
+                    class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm w-full sm:w-60 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+
+                <div class="grid grid-cols-2 sm:flex gap-2">
+                    <select name="kelompok" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="">Semua Kelompok</option>
+                        <option value="RA A" {% if filter_kelompok == 'RA A' %}selected{% endif %}>Kelompok RA A</option>
+                        <option value="RA B" {% if filter_kelompok == 'RA B' %}selected{% endif %}>Kelompok RA B</option>
+                    </select>
+
+                    <select name="status" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="">Semua Status</option>
+                        <option value="Aktif" {% if filter_status == 'Aktif' %}selected{% endif %}>Siswa Aktif</option>
+                        <option value="Calon" {% if filter_status == 'Calon' %}selected{% endif %}>Calon PPDB</option>
+                        <option value="Lulus" {% if filter_status == 'Lulus' %}selected{% endif %}>Lulus</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button type="submit" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold transition">
+                        <i data-lucide="search" class="w-4 h-4"></i>
+                        Filter
+                    </button>
+                    <a href="{{ url_for('daftar_siswa') }}" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-semibold transition">
+                        Reset
+                    </a>
+                </div>
+            </form>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ url_for('export_siswa', q=filter_q, kelompok=filter_kelompok, status=filter_status) }}"
+                   class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-sm font-bold transition">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    Excel
+                </a>
+                <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-bold transition">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    Cetak
+                </button>
+                {% if session.get('role') == 'admin' %}
+                <button onclick="document.getElementById('form-tambah-siswa').classList.toggle('hidden')"
+                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    Tambah Siswa
+                </button>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Form Tambah Siswa Manual (Khusus Admin) -->
+        {% if session.get('role') == 'admin' %}
+        <div id="form-tambah-siswa" class="hidden mt-5 pt-5 border-t border-slate-100">
+            <h3 class="font-bold text-slate-900 mb-3 text-sm">Tambah Data Siswa Baru</h3>
+            <form method="POST" action="{{ url_for('tambah_siswa') }}" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+                <input type="text" name="nis" placeholder="NIS (kosongkan jika otomatis)"
+                    class="px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <input type="text" name="nama_lengkap" required placeholder="Nama Lengkap Siswa *"
+                    class="px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <input type="text" name="nik" placeholder="NIK Anak"
+                    class="px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <select name="jenis_kelamin" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white">
+                    <option value="Laki-laki">Laki-laki</option>
+                    <option value="Perempuan">Perempuan</option>
+                </select>
+                <input type="text" name="tempat_lahir" placeholder="Tempat Lahir"
+                    class="px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <input type="date" name="tanggal_lahir"
+                    class="px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <select name="kelompok" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white">
+                    <option value="RA A">Kelompok RA A</option>
+                    <option value="RA B">Kelompok RA B</option>
+                </select>
+                <select name="status" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white">
+                    <option value="Aktif">Status: Aktif</option>
+                    <option value="Calon">Status: Calon PPDB</option>
+                </select>
+                <input type="text" name="nama_ortu" required placeholder="Nama Orang Tua / Wali *"
+                    class="px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <input type="text" name="no_wa" required placeholder="No. WhatsApp *"
+                    class="px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <input type="text" name="alamat" placeholder="Alamat Lengkap"
+                    class="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+
+                <div class="sm:col-span-2 lg:col-span-4 flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="document.getElementById('form-tambah-siswa').classList.add('hidden')"
+                        class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-600 font-semibold">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
+                        Simpan Siswa
+                    </button>
+                </div>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Container Daftar Siswa -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+            <div>
+                <h2 class="font-extrabold text-slate-900 text-base">Data Peserta Didik RA Darunniyah</h2>
+                <p class="text-xs text-slate-600">Menampilkan {{ daftar|length }} data siswa.</p>
+            </div>
+        </div>
+
+        <!-- TAMPILAN KARTU KHUSUS LAYAR HP (md:hidden) -->
+        <div class="md:hidden divide-y divide-slate-100 no-print">
+            {% for s in daftar %}
+            <div class="p-4 space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <div class="font-extrabold text-slate-900 text-base">{{ s.nama_lengkap }}</div>
+                        <div class="text-xs text-slate-600 mt-0.5">
+                            NIS: <span class="font-mono">{{ s.nis or '-' }}</span> • {{ s.jenis_kelamin or '-' }}
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-end gap-1 shrink-0">
+                        {% if s.status == 'Aktif' %}
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Aktif</span>
+                        {% elif s.status == 'Calon' %}
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Calon PPDB</span>
+                        {% else %}
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">{{ s.status }}</span>
+                        {% endif %}
+                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-50 text-sky-700">{{ s.kelompok }}</span>
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1">
+                    <div class="text-slate-700 font-semibold">Orang Tua: {{ s.nama_ortu }}</div>
+                    <a href="{{ s.no_wa | wa_link }}" target="_blank" class="inline-flex items-center gap-1.5 text-emerald-700 font-bold hover:underline">
+                        <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                        {{ s.no_wa }} (Chat WA)
+                    </a>
+                </div>
+
+                {% if session.get('role') == 'admin' %}
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                    {% if s.status == 'Calon' %}
+                    <form method="POST" action="{{ url_for('terima_ppdb', siswa_id=s.id) }}" class="flex-1">
+                        <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                            <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            Terima PPDB
+                        </button>
+                    </form>
+                    {% endif %}
+                    <a href="{{ url_for('edit_siswa', siswa_id=s.id) }}"
+                       class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/70 text-xs font-bold transition">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        Edit
+                    </a>
+                    <form method="POST" action="{{ url_for('hapus_siswa', siswa_id=s.id) }}"
+                          onsubmit="return confirm('Yakin ingin menghapus data {{ s.nama_lengkap }}?')">
+                        <button type="submit" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/70 text-xs font-bold transition">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            Hapus
+                        </button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="p-10 text-center text-slate-500 text-sm">
+                Belum ada data siswa yang cocok dengan filter.
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- TAMPILAN TABEL KHUSUS LAPTOP & CETAK (hidden md:block print:block) -->
+        <div class="hidden md:block print:block overflow-x-auto">
+            <table class="w-full text-sm text-left">
+                <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                    <tr>
+                        <th class="px-4 py-3">NIS</th>
+                        <th class="px-4 py-3">Nama Siswa</th>
+                        <th class="px-4 py-3">Kelompok</th>
+                        <th class="px-4 py-3">Orang Tua & WA</th>
+                        <th class="px-4 py-3">Status</th>
+                        <th class="px-4 py-3 text-right no-print">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for s in daftar %}
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="px-4 py-3.5 font-mono text-xs text-slate-600">{{ s.nis or '-' }}</td>
+                        <td class="px-4 py-3.5">
+                            <div class="font-bold text-slate-900">{{ s.nama_lengkap }}</div>
+                            <div class="text-xs text-slate-500">
+                                {{ s.jenis_kelamin or '-' }}
+                                {% if s.tempat_lahir or s.tanggal_lahir %}
+                                • {{ s.tempat_lahir or '' }}{% if s.tanggal_lahir %}, {{ s.tanggal_lahir }}{% endif %}
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td class="px-4 py-3.5">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-50 text-sky-700">
+                                {{ s.kelompok }}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3.5">
+                            <div class="font-medium text-slate-800">{{ s.nama_ortu }}</div>
+                            <a href="{{ s.no_wa | wa_link }}" target="_blank" class="inline-flex items-center gap-1 text-xs text-emerald-700 hover:underline font-semibold mt-0.5">
+                                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                                {{ s.no_wa }}
+                            </a>
+                        </td>
+                        <td class="px-4 py-3.5">
+                            {% if s.status == 'Aktif' %}
+                                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Aktif</span>
+                            {% elif s.status == 'Calon' %}
+                                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Calon PPDB</span>
+                            {% else %}
+                                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">{{ s.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-4 py-3.5 text-right no-print">
+                            <div class="inline-flex items-center gap-2">
+                                {% if session.get('role') == 'admin' and s.status == 'Calon' %}
+                                <form method="POST" action="{{ url_for('terima_ppdb', siswa_id=s.id) }}">
+                                    <button type="submit" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                                        <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                                        Terima
+                                    </button>
+                                </form>
+                                {% endif %}
+
+                                {% if session.get('role') == 'admin' %}
+                                <a href="{{ url_for('edit_siswa', siswa_id=s.id) }}"
+                                   class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/60 text-xs font-bold transition">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                    Edit
+                                </a>
+                                <form method="POST" action="{{ url_for('hapus_siswa', siswa_id=s.id) }}"
+                                      onsubmit="return confirm('Yakin ingin menghapus data {{ s.nama_lengkap }}?')">
+                                    <button type="submit" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/60 text-xs font-bold transition">
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                        Hapus
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="px-4 py-10 text-center text-slate-500">
+                            Belum ada data siswa yang cocok dengan filter.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

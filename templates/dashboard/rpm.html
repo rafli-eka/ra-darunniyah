@@ -1,0 +1,179 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}RPM Mingguan{% endblock %}
+{% block page_title %}RPM (Rencana Pembelajaran Mingguan){% endblock %}
+
+{% block content %}
+    <!-- Tombol Toggle Form & Filter -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm mb-5 no-print">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <form method="GET" action="{{ url_for('kelola_rpm') }}" class="flex flex-wrap items-center gap-2">
+                <select name="kelompok" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                    <option value="">Semua Kelompok</option>
+                    <option value="RA A" {% if filter_kelompok == 'RA A' %}selected{% endif %}>Kelompok RA A</option>
+                    <option value="RA B" {% if filter_kelompok == 'RA B' %}selected{% endif %}>Kelompok RA B</option>
+                </select>
+
+                <select name="status" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                    <option value="">Semua Status</option>
+                    <option value="Menunggu" {% if filter_status == 'Menunggu' %}selected{% endif %}>Menunggu Validasi</option>
+                    <option value="Disetujui" {% if filter_status == 'Disetujui' %}selected{% endif %}>Disetujui Kepala RA</option>
+                </select>
+
+                <button type="submit" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold transition">
+                    Filter
+                </button>
+                <a href="{{ url_for('kelola_rpm') }}" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-semibold">
+                    Reset
+                </a>
+            </form>
+
+            <button onclick="document.getElementById('form-tambah-rpm').classList.toggle('hidden')"
+                class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">
+                + Buat RPM Baru
+            </button>
+        </div>
+
+        <!-- Form Penyusunan RPM Baru -->
+        <div id="form-tambah-rpm" class="hidden mt-5 pt-5 border-t border-slate-100">
+            <h3 class="font-extrabold text-slate-900 text-sm mb-3">Susun Rencana Pembelajaran Mingguan (RPM)</h3>
+            <form method="POST" action="{{ url_for('tambah_rpm') }}" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Semester *</label>
+                    <select name="semester" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white">
+                        <option value="Semester 1 (Ganjil)">Semester 1 (Ganjil)</option>
+                        <option value="Semester 2 (Genap)">Semester 2 (Genap)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Minggu Ke- *</label>
+                    <input type="text" name="minggu_ke" required placeholder="Contoh: Minggu ke-3"
+                        class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Kelompok Usia *</label>
+                    <select name="kelompok" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white">
+                        <option value="RA A">RA A (Usia 4-5 Tahun)</option>
+                        <option value="RA B">RA B (Usia 5-6 Tahun)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Topik / Subtopik *</label>
+                    <input type="text" name="topik" required placeholder="Contoh: Ciptaan Allah / Tanaman Buah"
+                        class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Tujuan / Capaian Pembelajaran (Nilai Agama, Jati Diri, Literasi/STEAM) *</label>
+                    <textarea name="tujuan_pembelajaran" rows="4" required
+                        placeholder="1. Anak mengenal tanaman sebagai ciptaan Allah SWT.&#10;2. Anak mampu mengelompokkan warna dan bentuk buah.&#10;3. Anak terbiasa membaca doa sebelum makan."
+                        class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Rencana Kegiatan Mingguan (Senin – Sabtu) *</label>
+                    <textarea name="rencana_kegiatan" rows="4" required
+                        placeholder="Senin: Mengamati buah asli & menghafal doa makan&#10;Selasa: Kolase gambar jeruk dengan kertas lipat&#10;Rabu: Menghitung biji buah & bermain peran pasar buah..."
+                        class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                </div>
+
+                <div class="sm:col-span-2 lg:col-span-4">
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Alat & Bahan Main (APE)</label>
+                    <input type="text" name="alat_bahan" placeholder="Contoh: Buah asli, kartu huruf hijaiyah, kertas origami, lem, krayon, balok kayu"
+                        class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div class="sm:col-span-2 lg:col-span-4 flex justify-end gap-2">
+                    <button type="button" onclick="document.getElementById('form-tambah-rpm').classList.add('hidden')"
+                        class="px-4 py-2 rounded-xl bg-slate-100 text-slate-600 font-semibold">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-6 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
+                        Simpan RPM
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Daftar Kartu RPM -->
+    <div class="space-y-4">
+        {% for r in daftar_rpm %}
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex flex-col md:flex-row md:items-start justify-between gap-3 pb-3 border-b border-slate-100">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                        <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-sky-100 text-sky-800">{{ r.kelompok }}</span>
+                        <span class="px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">{{ r.semester }} • {{ r.minggu_ke }}</span>
+                        {% if r.status_validasi == 'Disetujui' %}
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">✓ Disetujui Kepala RA</span>
+                        {% else %}
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">⏳ Menunggu Validasi</span>
+                        {% endif %}
+                    </div>
+                    <h3 class="text-lg font-extrabold text-slate-900">Topik: {{ r.topik }}</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Disusun oleh: <strong>{{ r.nama_guru }}</strong></p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 no-print">
+                    <a href="{{ url_for('cetak_rpm', rpm_id=r.id) }}" target="_blank"
+                       class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">
+                        🖨️ Cetak / PDF
+                    </a>
+
+                    {% if session.get('role') == 'admin' %}
+                    <form method="POST" action="{{ url_for('validasi_rpm', rpm_id=r.id) }}">
+                        {% if r.status_validasi == 'Disetujui' %}
+                        <button type="submit" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold transition">
+                            Batalkan Validasi
+                        </button>
+                        {% else %}
+                        <button type="submit" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                            ✓ Setujui RPM
+                        </button>
+                        {% endif %}
+                    </form>
+                    {% endif %}
+
+                    {% if session.get('role') == 'admin' or r.user_id == session.get('user_id') %}
+                    <a href="{{ url_for('edit_rpm', rpm_id=r.id) }}"
+                       class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold transition">
+                        Edit
+                    </a>
+                    <form method="POST" action="{{ url_for('hapus_rpm', rpm_id=r.id) }}"
+                          onsubmit="return confirm('Yakin ingin menghapus RPM {{ r.topik }}?')">
+                        <button type="submit" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">
+                            Hapus
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4 pt-4 text-sm">
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+                    <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1.5">Tujuan / Capaian Pembelajaran</div>
+                    <p class="text-slate-700 whitespace-pre-line leading-relaxed">{{ r.tujuan_pembelajaran }}</p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+                    <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1.5">Rencana Kegiatan Mingguan</div>
+                    <p class="text-slate-700 whitespace-pre-line leading-relaxed">{{ r.rencana_kegiatan }}</p>
+                </div>
+            </div>
+
+            {% if r.alat_bahan %}
+            <div class="mt-3 text-xs text-slate-600">
+                <span class="font-bold text-slate-800">Alat & Bahan Main:</span> {{ r.alat_bahan }}
+            </div>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-400 text-sm">
+            Belum ada data RPM. Klik tombol <strong>+ Buat RPM Baru</strong> untuk mulai menyusun.
+        </div>
+        {% endfor %}
+    </div>
+{% endblock %}

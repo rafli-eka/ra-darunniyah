@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuitansi #KWT-{{ '%04d' | format(t.id) }} - RA Darunniyah</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; padding: 0 !important; }
+            .kertas { box-shadow: none !important; border: 2px solid #064e3b !important; margin: 0 !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 py-8 px-4">
+
+    <div class="max-w-2xl mx-auto mb-4 flex items-center justify-between no-print">
+        <button onclick="window.close()" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-sm font-bold text-slate-700 hover:bg-slate-50">
+            ← Tutup
+        </button>
+        <button onclick="window.print()" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold shadow">
+            🖨️ Cetak / Simpan PDF
+        </button>
+    </div>
+
+    <div class="kertas max-w-2xl mx-auto bg-white p-8 rounded-2xl shadow-lg border-2 border-emerald-900">
+                <!-- Kop Kuitansi Resmi dengan Logo -->
+        <div class="flex items-center justify-between border-b-2 border-slate-900 pb-4 mb-6 gap-4">
+            <div class="flex items-center gap-3">
+                <img src="{{ url_for('static', filename='images/logo-ra.jpeg') }}" alt="Logo RA Darunniyah" class="w-14 h-14 object-contain shrink-0">
+                <div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">YPI Darunniyah • Terakreditasi B</div>
+                    <h1 class="text-lg font-extrabold text-slate-900 leading-tight">RAUDHATUL ATHFAL (RA) DARUNNIYAH</h1>
+                    <p class="text-[11px] text-slate-600 mt-0.5">
+                        Jl. Sukowangi Gg. Masjid, Desa Sidorejo, Kec. Jetis, Mojokerto<br>
+                        WA: 0857-5501-6503 • radarunniyah@gmail.com
+                    </p>
+                </div>
+            </div>
+            <div class="text-right shrink-0">
+                <div class="text-[11px] font-bold uppercase text-slate-500">No. Kuitansi</div>
+                <div class="font-mono font-extrabold text-base text-emerald-800">KWT-{{ '%04d' | format(t.id) }}</div>
+                <div class="text-xs text-slate-500 mt-0.5">Tgl: {{ t.tanggal }}</div>
+            </div>
+        </div>
+
+        <table class="w-full text-sm mb-6">
+            <tr class="border-b border-slate-100">
+                <td class="py-2.5 font-bold text-slate-600 w-44">Telah Terima Dari</td>
+                <td class="py-2.5 font-bold text-slate-900">
+                    : {% if t.nama_siswa %}{{ t.nama_ortu }} (Wali dari {{ t.nama_siswa }} - {{ t.kelompok }}){% else %}Pihak Penyetor / Donatur{% endif %}
+                </td>
+            </tr>
+            <tr class="border-b border-slate-100">
+                <td class="py-2.5 font-bold text-slate-600">Untuk Pembayaran</td>
+                <td class="py-2.5 text-slate-900">
+                    : <strong>{{ t.kategori }}</strong>
+                    {% if t.bulan_spp %}(Periode Bulan {{ t.bulan_spp }}){% endif %}
+                </td>
+            </tr>
+            <tr class="border-b border-slate-100">
+                <td class="py-2.5 font-bold text-slate-600">Keterangan</td>
+                <td class="py-2.5 text-slate-700">: {{ t.keterangan or '-' }}</td>
+            </tr>
+        </table>
+
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pt-2">
+            <div>
+                <div class="text-xs font-bold uppercase text-slate-500 mb-1">Jumlah Diterima</div>
+                <div class="px-5 py-3 rounded-xl bg-emerald-50 border-2 border-emerald-700 text-2xl font-extrabold text-emerald-900">
+                    {{ t.nominal | rupiah }}
+                </div>
+                <div class="mt-2 inline-block px-2.5 py-0.5 rounded bg-emerald-700 text-white text-[11px] font-extrabold uppercase tracking-wider">
+                    LUNAS
+                </div>
+            </div>
+
+            <div class="text-center text-sm">
+                <div class="text-xs text-slate-500">Sidorejo, {{ t.tanggal }}</div>
+                <div class="text-xs text-slate-500">Bendahara RA Darunniyah,</div>
+                <div class="h-16"></div>
+                <div class="font-bold underline text-slate-900">{{ t.dicatat_oleh or 'Bendahara RA' }}</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

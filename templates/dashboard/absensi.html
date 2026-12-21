@@ -1,0 +1,166 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Absensi Guru{% endblock %}
+{% block page_title %}Absensi Guru{% endblock %}
+
+{% block content %}
+    <!-- Kartu Absensi Hari Ini -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm mb-6 no-print">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Presensi Harian</span>
+                <h2 class="text-lg font-extrabold text-slate-900 mt-0.5">Kehadiran Hari Ini ({{ hari_ini }})</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Akun: {{ session.get('nama') }} • {{ session.get('jabatan') }}</p>
+            </div>
+
+            {% if absen_hari_ini %}
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="px-4 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-sm">
+                        <span class="text-slate-500">Status:</span>
+                        <span class="font-extrabold text-emerald-700">{{ absen_hari_ini.status }}</span>
+                        {% if absen_hari_ini.jam_masuk %}
+                            • Masuk: <strong>{{ absen_hari_ini.jam_masuk }}</strong>
+                        {% endif %}
+                        {% if absen_hari_ini.jam_pulang %}
+                            • Pulang: <strong>{{ absen_hari_ini.jam_pulang }}</strong>
+                        {% endif %}
+                    </div>
+
+                    {% if absen_hari_ini.status == 'Hadir' and not absen_hari_ini.jam_pulang %}
+                        <form method="POST" action="{{ url_for('absen_pulang') }}">
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-sm transition">
+                                🏁 Absen Pulang Sekarang
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+
+        {% if not absen_hari_ini %}
+        <div class="grid md:grid-cols-2 gap-5 pt-5">
+            <!-- Tombol Hadir -->
+            <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-100 flex flex-col justify-between">
+                <div>
+                    <div class="font-bold text-emerald-900">Hadir di Sekolah</div>
+                    <p class="text-xs text-emerald-700 mt-1">Jam kedatangan akan tercatat otomatis sesuai waktu saat tombol diklik.</p>
+                </div>
+                <form method="POST" action="{{ url_for('absen_masuk') }}" class="mt-4">
+                    <input type="hidden" name="status" value="Hadir">
+                    <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm transition">
+                        ✓ Absen Masuk Sekarang
+                    </button>
+                </form>
+            </div>
+
+            <!-- Form Izin / Sakit -->
+            <form method="POST" action="{{ url_for('absen_masuk') }}" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                <div class="font-bold text-slate-800 text-sm">Ajukan Izin / Sakit</div>
+                <div class="grid sm:grid-cols-3 gap-2.5">
+                    <select name="status" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                        <option value="Izin">Izin</option>
+                        <option value="Sakit">Sakit</option>
+                    </select>
+                    <input type="text" name="keterangan" required placeholder="Alasan singkat..."
+                        class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm transition">
+                    Kirim Keterangan
+                </button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Rekap Bulanan Khusus Admin -->
+    {% if session.get('role') == 'admin' and rekap_guru %}
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm mb-6">
+        <h3 class="font-extrabold text-slate-900 text-base mb-3">Rekap Kehadiran Bulan {{ filter_bulan }}</h3>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {% for r in rekap_guru %}
+            <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/70">
+                <div class="font-bold text-slate-900 text-sm">{{ r.nama }}</div>
+                <div class="text-xs text-slate-500 mb-2">{{ r.jabatan }}</div>
+                <div class="flex items-center gap-2 text-xs font-bold">
+                    <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Hadir: {{ r.total_hadir }}</span>
+                    <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800">Izin: {{ r.total_izin }}</span>
+                    <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800">Sakit: {{ r.total_sakit }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Tabel Riwayat Absensi -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <h2 class="font-extrabold text-slate-900 text-base">Riwayat Absensi ({{ filter_bulan }})</h2>
+                <p class="text-xs text-slate-500">
+                    {% if session.get('role') == 'admin' %}Menampilkan seluruh guru & staf.{% else %}Menampilkan riwayat presensi Anda.{% endif %}
+                </p>
+            </div>
+            <div class="flex items-center gap-2 no-print">
+                <form method="GET" action="{{ url_for('absensi_guru') }}" class="flex items-center gap-2">
+                    <input type="month" name="bulan" value="{{ filter_bulan }}"
+                        class="px-3 py-1.5 rounded-xl border border-slate-200 text-sm">
+                    <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-slate-800 text-white text-sm font-bold">
+                        Lihat
+                    </button>
+                </form>
+                <button onclick="window.print()" class="px-3.5 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-bold">
+                    🖨️ Cetak
+                </button>
+                <a href="{{ url_for('export_absensi', bulan=filter_bulan) }}"
+                   class="px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-sm font-bold transition">
+                    📥 Excel
+                </a>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+                <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                    <tr>
+                        <th class="px-4 py-3">Tanggal</th>
+                        <th class="px-4 py-3">Nama Guru</th>
+                        <th class="px-4 py-3">Jam Masuk</th>
+                        <th class="px-4 py-3">Jam Pulang</th>
+                        <th class="px-4 py-3">Status</th>
+                        <th class="px-4 py-3">Keterangan</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for row in riwayat %}
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="px-4 py-3 font-medium text-slate-700">{{ row.tanggal }}</td>
+                        <td class="px-4 py-3">
+                            <div class="font-bold text-slate-900">{{ row.nama }}</div>
+                            <div class="text-xs text-slate-500">{{ row.jabatan }}</div>
+                        </td>
+                        <td class="px-4 py-3 font-mono text-xs">{{ row.jam_masuk or '-' }}</td>
+                        <td class="px-4 py-3 font-mono text-xs">{{ row.jam_pulang or '-' }}</td>
+                        <td class="px-4 py-3">
+                            {% if row.status == 'Hadir' %}
+                                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Hadir</span>
+                            {% elif row.status == 'Izin' %}
+                                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Izin</span>
+                            {% else %}
+                                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800">{{ row.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-4 py-3 text-slate-600 text-xs">{{ row.keterangan or '-' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="px-4 py-10 text-center text-slate-400">
+                            Belum ada data absensi pada bulan {{ filter_bulan }}.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

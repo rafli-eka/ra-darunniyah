@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cetak RPM - {{ rpm.topik }} | RA Darunniyah</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; padding: 0 !important; }
+            .kertas { box-shadow: none !important; border: none !important; margin: 0 !important; padding: 0 !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 py-8 px-4">
+
+    <div class="max-w-3xl mx-auto mb-4 flex items-center justify-between no-print">
+        <button onclick="window.close()" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-sm font-bold text-slate-700 hover:bg-slate-50">
+            ← Tutup
+        </button>
+        <button onclick="window.print()" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold shadow">
+            🖨️ Cetak / Simpan PDF
+        </button>
+    </div>
+
+    <div class="kertas max-w-3xl mx-auto bg-white p-8 sm:p-10 rounded-2xl shadow-lg border border-slate-200">
+                <!-- Kop Lembaga Resmi dengan Logo -->
+        <div class="flex items-center gap-4 border-b-2 border-slate-900 pb-4 mb-6">
+            <img src="{{ url_for('static', filename='images/logo-ra.jpeg') }}" alt="Logo RA Darunniyah" class="w-16 h-16 object-contain shrink-0">
+            <div class="text-center flex-1 pr-10">
+                <div class="text-xs font-bold uppercase tracking-widest text-emerald-800">Yayasan Pendidikan Islam (YPI) Darunniyah</div>
+                <h1 class="text-2xl font-extrabold text-slate-900 mt-0.5">RAUDHATUL ATHFAL (RA) DARUNNIYAH</h1>
+                <div class="text-xs font-bold text-slate-700">TERAKREDITASI B</div>
+                <p class="text-[11px] text-slate-600 mt-1">
+                    Jl. Sukowangi Gg. Masjid, Desa Sidorejo, Kec. Jetis, Mojokerto • WA: 0857-5501-6503 • radarunniyah@gmail.com
+                </p>
+            </div>
+        </div>
+        <div class="text-center font-extrabold text-sm uppercase tracking-wider mb-5 underline">
+            Rencana Pembelajaran Mingguan (RPM)
+        </div>
+
+        <table class="w-full text-sm mb-6">
+            <tr>
+                <td class="py-1 font-bold w-40">Semester</td>
+                <td class="py-1">: {{ rpm.semester }}</td>
+                <td class="py-1 font-bold w-36">Kelompok</td>
+                <td class="py-1">: {{ rpm.kelompok }}</td>
+            </tr>
+            <tr>
+                <td class="py-1 font-bold">Minggu Ke-</td>
+                <td class="py-1">: {{ rpm.minggu_ke }}</td>
+                <td class="py-1 font-bold">Status Validasi</td>
+                <td class="py-1">: <strong>{{ rpm.status_validasi }}</strong></td>
+            </tr>
+            <tr>
+                <td class="py-1 font-bold">Topik / Subtopik</td>
+                <td class="py-1" colspan="3">: <strong>{{ rpm.topik }}</strong></td>
+            </tr>
+            <tr>
+                <td class="py-1 font-bold">Guru Kelas</td>
+                <td class="py-1" colspan="3">: {{ rpm.nama_guru }} ({{ rpm.jabatan }})</td>
+            </tr>
+        </table>
+
+        <div class="space-y-5 text-sm">
+            <div class="border border-slate-300 rounded-lg p-4">
+                <div class="font-bold uppercase text-xs tracking-wider text-slate-700 border-b border-slate-200 pb-1.5 mb-2">
+                    A. Tujuan / Capaian Pembelajaran
+                </div>
+                <div class="whitespace-pre-line leading-relaxed">{{ rpm.tujuan_pembelajaran }}</div>
+            </div>
+
+            <div class="border border-slate-300 rounded-lg p-4">
+                <div class="font-bold uppercase text-xs tracking-wider text-slate-700 border-b border-slate-200 pb-1.5 mb-2">
+                    B. Rencana Kegiatan Mingguan
+                </div>
+                <div class="whitespace-pre-line leading-relaxed">{{ rpm.rencana_kegiatan }}</div>
+            </div>
+
+            <div class="border border-slate-300 rounded-lg p-4">
+                <div class="font-bold uppercase text-xs tracking-wider text-slate-700 border-b border-slate-200 pb-1.5 mb-2">
+                    C. Alat dan Bahan Main (APE)
+                </div>
+                <div>{{ rpm.alat_bahan or '-' }}</div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-8 mt-12 text-sm text-center">
+            <div>
+                <div>Mengetahui,</div>
+                <div class="font-bold">Kepala RA Darunniyah</div>
+                <div class="h-20 flex items-center justify-center">
+                    {% if rpm.status_validasi == 'Disetujui' %}
+                        <span class="px-3 py-1 border-2 border-emerald-700 text-emerald-800 font-extrabold text-xs uppercase rounded">
+                            Telah Disetujui Digital
+                        </span>
+                    {% endif %}
+                </div>
+                <div class="font-bold underline">Ika Nurhayati, S.Pd</div>
+            </div>
+
+            <div>
+                <div>Sidorejo, {{ tanggal_cetak }}</div>
+                <div class="font-bold">Guru Kelas / Penyusun</div>
+                <div class="h-20"></div>
+                <div class="font-bold underline">{{ rpm.nama_guru }}</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

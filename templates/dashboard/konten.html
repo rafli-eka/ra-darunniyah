@@ -1,28 +1,146 @@
 {% extends "dashboard/base.html" %}
 
 {% block title %}Berita & Galeri{% endblock %}
-{% block page_title %}Berita, Pengumuman & Galeri Kegiatan{% endblock %}
+{% block page_title %}Berita, Pengumuman & Galeri Foto{% endblock %}
 
 {% block content %}
-    <!-- Form Tambah Berita / Upload Foto Galeri -->
-    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm mb-6">
-        <h2 class="text-base font-extrabold text-slate-900 mb-1">Publikasikan Berita atau Foto Kegiatan Baru</h2>
-        <p class="text-xs text-slate-500 mb-4">Konten yang disimpan di sini akan langsung tampil otomatis di halaman depan website RA Darunniyah.</p>
+    <!-- ===================================== -->
+    <!-- BAGIAN 1: KELOLA FOTO GALERI KEGIATAN -->
+    <!-- ===================================== -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+                <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="image-plus" class="w-5 h-5 text-emerald-700"></i>
+                    Tambah Foto ke Galeri Kegiatan
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">Foto yang diunggah akan langsung tampil di bagian <strong>Galeri Kegiatan</strong> halaman depan website.</p>
+            </div>
+            <a href="{{ url_for('index') }}#galeri" target="_blank"
+               class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition shrink-0">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                Lihat Galeri Website
+            </a>
+        </div>
+
+        <form method="POST" action="{{ url_for('tambah_galeri') }}" enctype="multipart/form-data" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-600 mb-1">Judul Foto / Kegiatan *</label>
+                <input type="text" name="judul" required placeholder="Contoh: Kegiatan Manasik Haji Cilik"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Label Kategori *</label>
+                <select name="label" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white">
+                    <option value="Akhirussanah">Akhirussanah</option>
+                    <option value="Wisuda & Prestasi">Wisuda & Prestasi</option>
+                    <option value="Outing Class">Outing Class</option>
+                    <option value="Hari Besar Islam">Hari Besar Islam</option>
+                    <option value="Karakter & Zakat">Karakter & Zakat</option>
+                    <option value="Kreativitas Guru">Kreativitas Guru</option>
+                    <option value="Ekstrakurikuler">Ekstrakurikuler</option>
+                    <option value="Kegiatan Kelas">Kegiatan Kelas</option>
+                </select>
+            </div>
+
+            <div class="sm:col-span-2 lg:col-span-3">
+                <label class="block text-xs font-bold text-slate-600 mb-1">Pilih File Foto (JPG / PNG / WEBP, maks. 5 MB) *</label>
+                <input type="file" name="gambar" required accept=".jpg,.jpeg,.png,.webp"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-600 file:text-white file:font-bold hover:file:bg-emerald-700">
+            </div>
+
+            <div class="sm:col-span-2 lg:col-span-3">
+                <label class="block text-xs font-bold text-slate-600 mb-1">Keterangan Singkat (Opsional)</label>
+                <textarea name="deskripsi" rows="2" placeholder="Ceritakan singkat momen pada foto ini..."
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+            </div>
+
+            <div class="sm:col-span-2 lg:col-span-3 flex justify-end">
+                <button type="submit" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-sm transition">
+                    <i data-lucide="upload" class="w-4 h-4"></i>
+                    Tambahkan ke Galeri
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Daftar Foto Galeri Aktif -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden mb-8">
+        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+            <div>
+                <h2 class="font-extrabold text-slate-900 text-base flex items-center gap-2">
+                    <i data-lucide="images" class="w-4 h-4 text-emerald-700"></i>
+                    Foto Galeri Saat Ini
+                </h2>
+                <p class="text-xs text-slate-500">Total {{ daftar_galeri|length }} foto tampil di halaman depan.</p>
+            </div>
+        </div>
+
+        <div class="p-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {% for g in daftar_galeri %}
+            {% set url_gambar = url_for('static', filename='images/' + g.nama_file) if g.sumber == 'static' else url_for('uploaded_file', filename=g.nama_file) %}
+            <div class="rounded-2xl border border-slate-200 overflow-hidden bg-slate-50/40 flex flex-col">
+                <div class="aspect-[16/10] bg-slate-100 overflow-hidden relative">
+                    <img src="{{ url_gambar }}" alt="{{ g.judul }}"
+                         class="w-full h-full object-cover {{ g.posisi_foto or 'object-center' }}">
+                    <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-emerald-800/90 text-amber-300 text-[10px] font-bold">
+                        {{ g.label }}
+                    </span>
+                    <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full text-[10px] font-bold
+                        {% if g.sumber == 'static' %} bg-white/90 text-slate-700 {% else %} bg-amber-400 text-emerald-950 {% endif %}">
+                        {% if g.sumber == 'static' %}Bawaan{% else %}Upload Admin{% endif %}
+                    </span>
+                </div>
+                <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-sm">{{ g.judul }}</h3>
+                        <p class="text-xs text-slate-600 mt-1 line-clamp-2">{{ g.deskripsi or '-' }}</p>
+                    </div>
+                    <form method="POST" action="{{ url_for('hapus_galeri', galeri_id=g.id) }}"
+                          onsubmit="return confirm('Hapus foto ini dari galeri website?')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/70 text-xs font-bold transition">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            Hapus Foto
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% else %}
+            <div class="sm:col-span-2 lg:col-span-3 p-8 text-center text-slate-500 text-sm">
+                Belum ada foto di galeri. Gunakan formulir di atas untuk menambahkan foto pertama.
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- BAGIAN 2: BERITA & PENGUMUMAN (WARTA) -->
+    <!-- ===================================== -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm mb-6">
+        <h2 class="text-base font-extrabold text-slate-900 mb-1 flex items-center gap-2">
+            <i data-lucide="newspaper" class="w-5 h-5 text-amber-600"></i>
+            Publikasikan Berita atau Pengumuman Baru
+        </h2>
+        <p class="text-xs text-slate-500 mb-4">Tampil di bagian <strong>Warta & Pengumuman</strong> halaman depan website (foto bersifat opsional).</p>
 
         <form method="POST" action="{{ url_for('tambah_konten') }}" enctype="multipart/form-data" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
             <div class="sm:col-span-2">
-                <label class="block text-xs font-bold text-slate-600 mb-1">Judul Berita / Kegiatan *</label>
-                <input type="text" name="judul" required placeholder="Contoh: Kegiatan Ekstrakurikuler Pramuka Pra-Siaga"
-                    class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <label class="block text-xs font-bold text-slate-600 mb-1">Judul Berita / Pengumuman *</label>
+                <input type="text" name="judul" required placeholder="Contoh: Pengumuman Jadwal Daftar Ulang PPDB"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
             </div>
 
             <div>
                 <label class="block text-xs font-bold text-slate-600 mb-1">Kategori *</label>
-                <select name="kategori" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white">
-                    <option value="Kegiatan">Dokumentasi Kegiatan</option>
+                <select name="kategori" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white">
                     <option value="Pengumuman">Pengumuman Sekolah</option>
+                    <option value="Kegiatan">Dokumentasi Kegiatan</option>
                     <option value="Prestasi">Prestasi Siswa / Guru</option>
                     <option value="PPDB">Informasi PPDB</option>
                 </select>
@@ -31,34 +149,34 @@
             <div>
                 <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal *</label>
                 <input type="date" name="tanggal" value="{{ hari_ini }}" required
-                    class="w-full px-3.5 py-2 rounded-xl border border-slate-200">
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200">
             </div>
 
             <div class="sm:col-span-2">
-                <label class="block text-xs font-bold text-slate-600 mb-1">Unggah Foto (JPG / PNG / WEBP, maks. 5 MB)</label>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Unggah Foto Pendukung (Opsional, maks. 5 MB)</label>
                 <input type="file" name="gambar" accept=".jpg,.jpeg,.png,.webp"
-                    class="w-full px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-slate-50 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-600 file:text-white file:font-bold hover:file:bg-emerald-700">
+                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-700 file:text-white file:font-bold hover:file:bg-slate-800">
             </div>
 
             <div class="sm:col-span-2 lg:col-span-3">
                 <label class="block text-xs font-bold text-slate-600 mb-1">Deskripsi / Isi Pengumuman *</label>
-                <textarea name="isi" rows="3" required placeholder="Tuliskan penjelasan singkat kegiatan atau informasi penting untuk wali murid..."
-                    class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                <textarea name="isi" rows="3" required placeholder="Tuliskan informasi penting untuk wali murid..."
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
             </div>
 
             <div class="sm:col-span-2 lg:col-span-3 flex justify-end">
-                <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-sm transition">
-                    + Publikasikan ke Website
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold shadow-sm transition">
+                    + Publikasikan Berita
                 </button>
             </div>
         </form>
     </div>
 
-    <!-- Daftar Konten Terpublikasi -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <!-- Daftar Berita & Pengumuman Terpublikasi -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-100">
-            <h2 class="font-extrabold text-slate-900 text-base">Daftar Berita & Galeri Terpublikasi</h2>
-            <p class="text-xs text-slate-500">Total {{ daftar_konten|length }} konten tambahan di halaman publik.</p>
+            <h2 class="font-extrabold text-slate-900 text-base">Daftar Warta & Pengumuman Terpublikasi</h2>
+            <p class="text-xs text-slate-500">Total {{ daftar_konten|length }} warta aktif di halaman publik.</p>
         </div>
 
         <div class="divide-y divide-slate-100">
@@ -66,7 +184,7 @@
             <div class="p-5 flex flex-col sm:flex-row gap-4 items-start justify-between hover:bg-slate-50/70">
                 <div class="flex flex-col sm:flex-row gap-4 flex-1">
                     {% if k.gambar %}
-                    <img src="{{ url_for('uploaded_file', filename=b.gambar) }}"
+                    <img src="{{ url_for('uploaded_file', filename=k.gambar) }}"
                          alt="{{ k.judul }}"
                          class="w-full sm:w-32 h-24 object-cover rounded-xl border border-slate-200 shrink-0">
                     {% else %}
@@ -86,15 +204,16 @@
                 </div>
 
                 <form method="POST" action="{{ url_for('hapus_konten', konten_id=k.id) }}"
-                      onsubmit="return confirm('Yakin ingin menghapus konten {{ k.judul }}?')">
-                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">
+                      onsubmit="return confirm('Yakin ingin menghapus berita ini?')">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/70 text-xs font-bold transition">
                         Hapus
                     </button>
                 </form>
             </div>
             {% else %}
-            <div class="p-10 text-center text-slate-400 text-sm">
-                Belum ada berita atau foto galeri tambahan. Gunakan formulir di atas untuk mulai mengunggah.
+            <div class="p-10 text-center text-slate-500 text-sm">
+                Belum ada berita atau pengumuman tambahan.
             </div>
             {% endfor %}
         </div>

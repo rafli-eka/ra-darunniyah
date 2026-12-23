@@ -194,13 +194,22 @@ def index():
     jumlah_guru = conn.execute(
         "SELECT COUNT(*) FROM users WHERE role = 'guru'"
     ).fetchone()[0]
+    daftar_galeri = conn.execute(
+        "SELECT * FROM galeri ORDER BY id DESC"
+    ).fetchall()
+    berita_terbaru = conn.execute(
+        "SELECT * FROM berita_galeri ORDER BY tanggal DESC, id DESC LIMIT 6"
+    ).fetchall()
     conn.close()
 
     return render_template(
         "index.html",
         siswa_aktif=siswa_aktif,
         jumlah_guru=jumlah_guru,
+        daftar_galeri=daftar_galeri,
+        berita_terbaru=berita_terbaru,
     )
+
 
 @app.route("/uploads/<path:filename>")
 def uploaded_file(filename):
@@ -1519,6 +1528,9 @@ def backup_database():
     @role_required("admin")
     def kelola_konten():
         conn = get_db()
+        daftar_galeri = conn.execute(
+            "SELECT * FROM galeri ORDER BY id DESC"
+        ).fetchall()
         daftar_konten = conn.execute(
             "SELECT * FROM berita_galeri ORDER BY tanggal DESC, id DESC"
         ).fetchall()
@@ -1528,61 +1540,65 @@ def backup_database():
             "dashboard/konten.html",
             active_menu="konten",
             hari_ini=date.today().isoformat(),
+            daftar_galeri=daftar_galeri,
             daftar_konten=daftar_konten,
         )
 
-    @app.route("/dashboard/konten/tambah", methods=["POST"])
+    @app.route("/dashboard/galeri/tambah", methods=["POST"])
     @login_required
     @role_required("admin")
-    def tambah_konten():
+    def tambah_galeri():
         judul = request.form.get("judul", "").strip()
-        kategori = request.form.get("kategori", "Kegiatan").strip()
-        tanggal = request.form.get("tanggal", date.today().isoformat()).strip()
-        isi = request.form.get("isi", "").strip()
+        label = request.form.get("label", "Kegiatan").strip() or "Kegiatan"
+        deskripsi = request.form.get("deskripsi", "").strip()
         file_gambar = request.files.get("gambar")
 
-        if not judul or not isi:
-            flash("Judul dan isi berita/kegiatan wajib diisi.", "error")
+        if not judul:
+            flash("Judul foto galeri wajib diisi.", "error")
             return redirect(url_for("kelola_konten"))
 
-        nama_file_simpan = None
-        if file_gambar and file_gambar.filename:
-            valid, hasil = validasi_gambar_asli(file_gambar)
-            if not valid:
-                flash(hasil, "error")
-                return redirect(url_for("kelola_konten"))
+        if not file_gambar or not file_gambar.filename:
+            flash("Pilih file foto terlebih dahulu sebelum mengunggah ke galeri.", "error")
+            return redirect(url_for("kelola_konten"))
 
-            nama_file_simpan = hasil
-            file_gambar.save(os.path.join(UPLOAD_FOLDER, nama_file_simpan))
+        valid, hasil = validasi_gambar_asli(file_gambar)
+        if not valid:
+            flash(hasil, "error")
+            return redirect(url_for("kelola_konten"))
+
+        os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+        file_gambar.save(os.path.join(UPLOAD_FOLDER, hasil))
 
         conn = get_db()
         conn.execute(
-            """INSERT INTO berita_galeri (judul, kategori, isi, gambar, tanggal, penulis)
-               VALUES (?, ?, ?, ?, ?, ?)""",
-            (judul, kategori, isi, nama_file_simpan, tanggal, session["nama"]),
+            """INSERT INTO galeri (judul, label, deskripsi, nama_file, sumber, posisi_foto, penulis)
+               VALUES (?, ?, ?, ?, 'upload', 'object-center', ?)""",
+            (judul, label, deskripsi, hasil, session["nama"]),
         )
         conn.commit()
         conn.close()
 
-        flash(f"Konten '{judul}' berhasil dipublikasikan ke halaman depan website.", "success")
+        flash(f"Foto '{judul}' berhasil ditambahkan ke Galeri Kegiatan website.", "success")
         return redirect(url_for("kelola_konten"))
 
-    @app.route("/dashboard/konten/hapus/<int:konten_id>", methods=["POST"])
+    @app.route("/dashboard/galeri/hapus/<int:galeri_id>", methods=["POST"])
     @login_required
     @role_required("admin")
-    def hapus_konten(konten_id):
+    def hapus_galeri(galeri_id):
         conn = get_db()
-        konten = conn.execute("SELECT * FROM berita_galeri WHERE id = ?", (konten_id,)).fetchone()
-        if konten:
-            if konten["gambar"]:
-                path_file = os.path.join(UPLOAD_FOLDER, konten["gambar"])
+        item = conn.execute("SELECT * FROM galeri WHERE id = ?", (galeri_id,)).fetchone()
+        if item:
+            # Hanya hapus file fisik jika berasal dari upload admin (foto bawaan di static/images aman)
+            if item["sumber"] == "upload" and item["nama_file"]:
+                path_file = os.path.join(UPLOAD_FOLDER, os.path.basename(item["nama_file"]))
                 if os.path.exists(path_file):
                     os.remove(path_file)
-            conn.execute("DELETE FROM berita_galeri WHERE id = ?", (konten_id,))
+            conn.execute("DELETE FROM galeri WHERE id = ?", (galeri_id,))
             conn.commit()
-            flash("Konten berhasil dihapus.", "info")
+            flash("Foto berhasil dihapus dari galeri website.", "info")
         conn.close()
         return redirect(url_for("kelola_konten"))
+
 
 if __name__ == "__main__":
     # Debug mati secara bawaan demi keamanan. Untuk pengembangan lokal jalankan:

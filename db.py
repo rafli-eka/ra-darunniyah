@@ -126,6 +126,86 @@ def init_db():
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     """)
+    # 8. Tabel Galeri Kegiatan RA (Dikelola Admin)
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS galeri (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            judul TEXT NOT NULL,
+            label TEXT NOT NULL,
+            deskripsi TEXT,
+            nama_file TEXT NOT NULL,
+            sumber TEXT NOT NULL DEFAULT 'upload',
+            posisi_foto TEXT DEFAULT 'object-center',
+            penulis TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
+    # Isi foto bawaan hanya jika tabel galeri masih kosong
+    jumlah_galeri = cursor.execute("SELECT COUNT(*) FROM galeri").fetchone()[0]
+    if jumlah_galeri == 0:
+        foto_bawaan = [
+            (
+                "GERNASRATIK & Milad IGRA ke-23",
+                "Kreativitas Guru",
+                "Partisipasi aktif Dewan Guru RA Darunniyah dalam kegiatan membatik GERNASRATIK Milad IGRA ke-23 di Sunrise Mall Mojokerto.",
+                "milad-igra.jpeg",
+                "static",
+                "object-center",
+                "Admin",
+            ),
+            (
+                "Wisuda & Pelepasan Siswa",
+                "Wisuda & Prestasi",
+                "Perayaan kelulusan siswa RA Darunniyah beserta pemberian piala penghargaan atas capaian belajar anak.",
+                "wisuda-ra.jpeg",
+                "static",
+                "object-center",
+                "Admin",
+            ),
+            (
+                "Berbagi Zakat & Ramadhan",
+                "Karakter & Zakat",
+                "Melatih empati dan semangat berbagi sejak dini melalui penyaluran zakat dan bingkisan Ramadhan.",
+                "zakat-ramadhan.jpeg",
+                "static",
+                "object-[42%_45%]",
+                "Admin",
+            ),
+            (
+                "Pawai Peringatan Hari Santri",
+                "Hari Besar Islam",
+                "Menanamkan kebanggaan sebagai generasi santri yang beradab, ceria, dan cinta tanah air.",
+                "hari-santri.jpeg",
+                "static",
+                "object-[62%_45%]",
+                "Admin",
+            ),
+            (
+                "Kunjungan Edukatif ke Yakult",
+                "Outing Class",
+                "Mengenalkan proses produksi minuman sehat secara langsung bersama siswa, guru, dan orang tua wali murid.",
+                "kunjungan-yakult.jpeg",
+                "static",
+                "object-center",
+                "Admin",
+            ),
+            (
+                "Akhirussanah & Pelepasan Siswa",
+                "Akhirussanah",
+                "Foto bersama siswa, Dewan Guru, dan wali murid di panggung utama Yayasan Pendidikan Islam Darunniyah.",
+                "akhirrussanah-ra.jpeg",
+                "static",
+                "object-center",
+                "Admin",
+            ),
+        ]
+        cursor.executemany(
+            """INSERT INTO galeri (judul, label, deskripsi, nama_file, sumber, posisi_foto, penulis)
+               VALUES (?, ?, ?, ?, ?, ?, ?)""",
+            foto_bawaan,
+        )
+
 
     # Isi akun bawaan jika tabel users masih kosong
     cek_user = cursor.execute("SELECT COUNT(*) FROM users").fetchone()[0]

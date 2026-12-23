@@ -298,13 +298,14 @@
                     </div>
                 </div>
 
-                <div class="bg-white rounded-2xl border border-emerald-100 p-5 flex items-center gap-4 shadow-sm hover:shadow-md transition">
-                    <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-900 flex items-center justify-center font-heading font-black shrink-0 border border-amber-200">GM</div>
+                <<div class="bg-white rounded-2xl border border-emerald-100 p-5 flex items-center gap-4 shadow-sm hover:shadow-md transition">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-900 flex items-center justify-center font-heading font-black shrink-0 border border-amber-200">MB</div>
                     <div>
                         <div class="text-[11px] font-bold uppercase text-amber-700">Ketua YPI Darunniyah</div>
-                        <div class="font-heading font-extrabold text-slate-900 text-base">Gus Mad</div>
+                        <div class="font-heading font-extrabold text-slate-900 text-base">Mahmud Bukhori, S. Pd. I</div>
                     </div>
                 </div>
+
 
                 <div class="bg-gradient-to-r from-emerald-800 to-emerald-900 text-white rounded-2xl p-5 flex items-center gap-4 shadow-md">
                     <div class="w-12 h-12 rounded-2xl bg-amber-400 text-emerald-950 flex items-center justify-center font-heading font-black shrink-0">IN</div>
@@ -420,7 +421,7 @@
         </div>
     </section>
 
-    <!-- Galeri Dokumentasi Kegiatan Asli -->
+       <!-- Galeri Dokumentasi Kegiatan (Dinamis dari Dashboard Admin) -->
     <section id="galeri" class="py-16 bg-[#FFFDF7]">
         <div class="max-w-6xl mx-auto px-4 sm:px-6">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-9 gap-3">
@@ -431,118 +432,60 @@
                     </span>
                     <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">Galeri Kegiatan RA Darunniyah</h2>
                 </div>
-                <p class="text-xs sm:text-sm text-slate-500 inline-flex items-center gap-1.5">
-                    <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-emerald-700"></i>
-                    Klik foto mana saja untuk memperbesar
-                </p>
+                <div class="flex flex-wrap items-center gap-3">
+                    <p class="text-xs sm:text-sm text-slate-500 inline-flex items-center gap-1.5">
+                        <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-emerald-700"></i>
+                        Klik foto untuk memperbesar
+                    </p>
+                    {% if session.get('role') == 'admin' %}
+                    <a href="{{ url_for('kelola_konten') }}"
+                       class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition">
+                        <i data-lucide="image-plus" class="w-4 h-4"></i>
+                        Tambah / Kelola Foto
+                    </a>
+                    {% endif %}
+                </div>
             </div>
 
-            <!-- Grid Galeri Rapi & Simetris -->
+            <!-- Grid Galeri Simetris (Otomatis Menyesuaikan Jumlah Foto) -->
             <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <!-- 1. Kunjungan Industri Yakult -->
-                <article class="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl transition group cursor-pointer"
-                         onclick="bukaLightbox('{{ url_for('static', filename='images/kunjungan-yakult.jpeg') }}', 'Outing Class: Kunjungan Industri ke Yakult', 'Pengalaman belajar menyenangkan di luar kelas bersama siswa, Dewan Guru, dan wali murid RA Darunniyah.')">
+                {% for g in daftar_galeri %}
+                {% set url_gambar = url_for('static', filename='images/' + g.nama_file) if g.sumber == 'static' else url_for('uploaded_file', filename=g.nama_file) %}
+                <article class="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl transition group cursor-pointer flex flex-col"
+                         data-src="{{ url_gambar }}"
+                         data-judul="{{ g.judul }}"
+                         data-deskripsi="{{ g.deskripsi or '' }}"
+                         onclick="bukaLightboxEl(this)">
                     <div class="aspect-[16/10] overflow-hidden bg-slate-100 relative">
-                        <img src="{{ url_for('static', filename='images/kunjungan-yakult.jpeg') }}"
-                             alt="Kunjungan Industri RA Darunniyah ke Yakult"
-                             class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-500">
-                        <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-sky-600/90 backdrop-blur text-white text-[11px] font-bold">
-                            Outing Class
+                        <img src="{{ url_gambar }}"
+                             alt="{{ g.judul }}"
+                             class="w-full h-full object-cover {{ g.posisi_foto or 'object-center' }} group-hover:scale-105 transition duration-500">
+                        <span class="absolute top-3 left-3 px-3 py-1 rounded-full backdrop-blur text-[11px] font-bold
+                            {% if 'Outing' in g.label %} bg-sky-600/90 text-white
+                            {% elif 'Zakat' in g.label or 'Akhirussanah' in g.label %} bg-amber-400/95 text-emerald-950
+                            {% elif 'Kreativitas' in g.label %} bg-rose-600/90 text-white
+                            {% else %} bg-emerald-700/90 text-white {% endif %}">
+                            {{ g.label }}
                         </span>
                     </div>
-                    <div class="p-5">
-                        <h3 class="font-extrabold text-slate-900 text-lg">Kunjungan Edukatif ke Yakult</h3>
+                    <div class="p-5 flex-1">
+                        <h3 class="font-extrabold text-slate-900 text-lg">{{ g.judul }}</h3>
+                        {% if g.deskripsi %}
                         <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
-                            Mengenalkan proses produksi minuman sehat secara langsung bersama siswa, guru, dan orang tua wali murid.
+                            {{ g.deskripsi }}
                         </p>
+                        {% endif %}
                     </div>
                 </article>
-
-                <!-- 2. Pawai Hari Santri -->
-                <article class="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl transition group cursor-pointer"
-                         onclick="bukaLightbox('{{ url_for('static', filename='images/hari-santri.jpeg') }}', 'Pawai Peringatan Hari Santri RA Darunniyah', 'Keceriaan seluruh peserta didik RA Darunniyah mengikuti pawai Hari Santri di lingkungan YPI Darunniyah.')">
-                    <div class="aspect-[16/10] overflow-hidden bg-slate-100 relative">
-                        <img src="{{ url_for('static', filename='images/hari-santri.jpeg') }}"
-                             alt="Pawai Hari Santri RA Darunniyah"
-                             class="w-full h-full object-cover object-[62%_45%] scale-105 group-hover:scale-110 transition duration-500">
-                        <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-emerald-700/90 backdrop-blur text-white text-[11px] font-bold">
-                            Hari Besar Islam
-                        </span>
-                    </div>
-                    <div class="p-5">
-                        <h3 class="font-extrabold text-slate-900 text-lg">Pawai Peringatan Hari Santri</h3>
-                        <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
-                            Menanamkan kebanggaan sebagai generasi santri yang beradab, ceria, dan cinta tanah air.
-                        </p>
-                    </div>
-                </article>
-
-                <!-- 3. Berbagi Zakat & Santunan Ramadhan -->
-                <article class="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl transition group cursor-pointer"
-                         onclick="bukaLightbox('{{ url_for('static', filename='images/zakat-ramadhan.jpeg') }}', 'Berbagi Zakat & Santunan Ramadhan', 'Pembiasaan kepedulian sosial, berbagi zakat, dan santunan Ramadhan bersama keluarga besar RA Darunniyah.')">
-                    <div class="aspect-[16/10] overflow-hidden bg-slate-100 relative">
-                        <img src="{{ url_for('static', filename='images/zakat-ramadhan.jpeg') }}"
-                             alt="Kegiatan Zakat dan Ramadhan RA Darunniyah"
-                             class="w-full h-full object-cover object-[42%_45%] group-hover:scale-105 transition duration-500">
-                        <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-amber-400/95 backdrop-blur text-emerald-950 text-[11px] font-bold">
-                            Karakter & Zakat
-                        </span>
-                    </div>
-                    <div class="p-5">
-                        <h3 class="font-extrabold text-slate-900 text-lg">Berbagi Zakat & Ramadhan</h3>
-                        <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
-                            Melatih empati dan semangat berbagi sejak dini melalui penyaluran zakat dan bingkisan Ramadhan.
-                        </p>
-                    </div>
-                </article>
-
-                <!-- 4. Wisuda & Penghargaan -->
-                <article class="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl transition group cursor-pointer"
-                         onclick="bukaLightbox('{{ url_for('static', filename='images/wisuda-ra.jpeg') }}', 'Wisuda & Apresiasi Prestasi RA Darunniyah', 'Momen haru dan bangga pelepasan siswa Kelompok B beserta penganugerahan piala prestasi.')">
-                    <div class="aspect-[16/10] overflow-hidden bg-slate-100 relative">
-                        <img src="{{ url_for('static', filename='images/wisuda-ra.jpeg') }}"
-                             alt="Wisuda RA Darunniyah"
-                             class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-500">
-                        <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-emerald-800/90 backdrop-blur text-amber-300 text-[11px] font-bold">
-                            Wisuda & Prestasi
-                        </span>
-                    </div>
-                    <div class="p-5">
-                        <h3 class="font-extrabold text-slate-900 text-lg">Wisuda & Pelepasan Siswa</h3>
-                        <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
-                            Perayaan kelulusan siswa RA Darunniyah beserta pemberian piala penghargaan atas capaian belajar anak.
-                        </p>
-                    </div>
-                </article>
-
-                <!-- 5. Milad IGRA ke-23 Kabupaten Mojokerto -->
-                <article class="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl transition group cursor-pointer md:col-span-2 lg:col-span-2"
-                         onclick="bukaLightbox('{{ url_for('static', filename='images/milad-igra.jpeg') }}', 'GERNASRATIK & Milad IGRA ke-23 Kab. Mojokerto', 'Partisipasi aktif Dewan Guru RA Darunniyah dalam kegiatan membatik GERNASRATIK Milad IGRA ke-23 di Sunrise Mall Mojokerto.')">
-                    <div class="grid sm:grid-cols-12 h-full">
-                        <div class="sm:col-span-7 aspect-[16/10] sm:aspect-auto overflow-hidden bg-slate-100 relative">
-                            <img src="{{ url_for('static', filename='images/milad-igra.jpeg') }}"
-                                 alt="Guru RA Darunniyah di Milad IGRA ke-23 Mojokerto"
-                                 class="w-full h-full object-cover object-center scale-105 group-hover:scale-110 transition duration-500">
-                            <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-rose-600/90 backdrop-blur text-white text-[11px] font-bold">
-                                Kreativitas Guru
-                            </span>
-                        </div>
-                        <div class="sm:col-span-5 p-6 flex flex-col justify-center">
-                            <div class="text-xs font-bold text-emerald-700 uppercase tracking-wider mb-1">IGRA Kab. Mojokerto</div>
-                            <h3 class="font-extrabold text-slate-900 text-xl">GERNASRATIK & Milad IGRA ke-23</h3>
-                            <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
-                                Dewan Guru RA Darunniyah aktif berpartisipasi dalam gerakan membatik <em>“Batikku Budayaku Kebanggaanku”</em> tingkat Kabupaten Mojokerto untuk terus menghadirkan inovasi seni bagi peserta didik.
-                            </p>
-                            <div class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700">
-                                <span>Klik foto untuk perbesar</span>
-                                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                            </div>
-                        </div>
-                    </div>
-                </article>
+                {% else %}
+                <div class="md:col-span-2 lg:col-span-3 p-10 text-center rounded-3xl bg-white border border-slate-200 text-slate-500 text-sm">
+                    Belum ada foto kegiatan yang ditampilkan.
+                </div>
+                {% endfor %}
             </div>
         </div>
     </section>
+
 
     <!-- Warta & Dokumentasi Terbaru (Otomatis dari Dashboard Admin) -->
     {% if berita_terbaru %}
@@ -563,8 +506,11 @@
                 {% for b in berita_terbaru %}
                 <article class="bg-[#FFFDF7] rounded-3xl border border-emerald-100 overflow-hidden shadow-sm hover:shadow-lg transition flex flex-col">
                     {% if b.gambar %}
-                    <div class="aspect-[16/10] overflow-hidden bg-slate-100 cursor-pointer relative group"
-                         onclick="bukaLightbox('{{ url_for('static', filename='uploads/' + b.gambar) }}', {{ b.judul | tojson }}, {{ b.isi | tojson }})">
+ <div class="aspect-[16/10] overflow-hidden bg-slate-100 cursor-pointer relative group"
+                         data-src="{{ url_for('uploaded_file', filename=b.gambar) }}"
+                         data-judul="{{ b.judul }}"
+                         data-deskripsi="{{ b.isi }}"
+                         onclick="bukaLightboxEl(this)">
                         <img src="{{ url_for('uploaded_file', filename=b.gambar) }}"
                              alt="{{ b.judul }}"
                              class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
@@ -1023,6 +969,9 @@
             const icon = button.querySelector('[data-lucide="chevron-down"], svg');
             answer.classList.toggle('hidden');
             if (icon) icon.classList.toggle('rotate-180');
+        }
+                function bukaLightboxEl(el) {
+            bukaLightbox(el.dataset.src, el.dataset.judul, el.dataset.deskripsi);
         }
 
         function bukaLightbox(src, judul, deskripsi) {

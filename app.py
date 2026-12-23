@@ -28,7 +28,7 @@ from security import (
 
 app = Flask(__name__)
 
-# Mode produksi aktif jika environment variable FLASK_ENV=production
+# Mode produksi otomatis aktif di Vercel atau jika FLASK_ENV=production
 IS_VERCEL = os.environ.get("VERCEL") == "1"
 IS_PRODUCTION = os.environ.get("FLASK_ENV") == "production" or IS_VERCEL
 
@@ -42,11 +42,25 @@ UPLOAD_FOLDER = "/tmp/uploads" if IS_VERCEL else os.path.join("static", "uploads
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # Maksimal 5 MB
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
-# Jalankan pembuatan database saat aplikasi dimulai
+POSISI_FOTO_VALID = {"object-center", "object-top", "object-bottom"}
+URUTAN_SLOT_FOTO = ("foto_hero", "foto_guru", "foto_pendiri", "foto_ketua", "foto_kepala")
+DEFAULT_FOTO_UTAMA = {
+    "foto_hero": ("wisuda-ra.jpeg", "object-center"),
+    "foto_guru": ("guru-ra.jpeg", "object-top"),
+    "foto_pendiri": (None, "object-top"),
+    "foto_ketua": (None, "object-top"),
+    "foto_kepala": (None, "object-top"),
+}
+
+# Jalankan inisialisasi database saat aplikasi dimulai
 init_db()
 
 rate_limiter = RateLimiter()
 
+
+# ==========================================
+# KEAMANAN: CSRF, CONTEXT & HTTP HEADERS
+# ==========================================
 
 def get_csrf_token():
     if "csrf_token" not in session:
@@ -87,45 +101,8 @@ def tambah_header_keamanan(response):
     return terapkan_header_keamanan(response, is_production=IS_PRODUCTION)
 
 
-
-@app.context_processor
-def inject_security_helpers():
-    ppdb_baru = 0
-    if "user_id" in session:
-        try:
-            conn = get_db()
-            ppdb_baru = conn.execute(
-                "SELECT COUNT(*) FROM siswa WHERE status = 'Calon'"
-            ).fetchone()[0]
-            conn.close()
-        except Exception:
-            ppdb_baru = 0
-    return {
-        "csrf_token": get_csrf_token,
-        "jumlah_ppdb_baru": ppdb_baru,
-    }
-
-
-@app.before_request
-def validasi_csrf():
-    if request.method == "POST":
-        token_sesi = session.get("csrf_token")
-        token_form = request.form.get("csrf_token")
-        if not token_sesi or not token_form or not secrets.compare_digest(token_sesi, token_form):
-            flash("Sesi keamanan formulir tidak valid atau kedaluwarsa. Silakan ulangi kembali.", "error")
-            return redirect(request.referrer or url_for("index"))
-
-
-@app.after_request
-def tambah_header_keamanan(response):
-    response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["X-Frame-Options"] = "SAMEORIGIN"
-    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-    return response
-
-
 # ==========================================
-# FILTER TEMPLATE & DEKORATOR AKSES
+# FILTER TEMPLATE, DEKORATOR & HELPER
 # ==========================================
 
 @app.template_filter("rupiah")
@@ -172,7 +149,6 @@ def buat_respon_csv(nama_file, header, baris_data):
     writer = csv.writer(buffer)
     writer.writerow(header)
     writer.writerows(baris_data)
-    # Tambahkan UTF-8 BOM agar teks & simbol terbaca rapi di Microsoft Excel
     konten = "\ufeff" + buffer.getvalue()
     return Response(
         konten,
@@ -181,8 +157,13 @@ def buat_respon_csv(nama_file, header, baris_data):
     )
 
 
+def ambil_pengaturan_foto(conn):
+    baris = conn.execute("SELECT * FROM pengaturan_foto").fetchall()
+    return {row["kunci"]: row for row in baris}
+
+
 # ==========================================
-# HALAMAN PUBLIK & PPDB
+# HALAMAN PUBLIK, UPLOAD & PPDB
 # ==========================================
 
 @app.route("/")
@@ -200,6 +181,7 @@ def index():
     berita_terbaru = conn.execute(
         "SELECT * FROM berita_galeri ORDER BY tanggal DESC, id DESC LIMIT 6"
     ).fetchall()
+    foto_utama = ambil_pengaturan_foto(conn)
     conn.close()
 
     return render_template(
@@ -208,6 +190,7 @@ def index():
         jumlah_guru=jumlah_guru,
         daftar_galeri=daftar_galeri,
         berita_terbaru=berita_terbaru,
+        foto_utama=foto_utama,
     )
 
 
@@ -239,7 +222,7 @@ def daftar_ppdb():
     conn = get_db()
     cursor = conn.cursor()
     cursor.execute(
-        """INSERT INTO siswa 
+        """INSERT INTO siswa
            (nama_lengkap, tempat_lahir, tanggal_lahir, jenis_kelamin, kelompok, nama_ortu, no_wa, alamat, status)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Calon')""",
         (nama_lengkap, tempat_lahir, tanggal_lahir, jenis_kelamin, kelompok, nama_ortu, no_wa, alamat),
@@ -248,7 +231,7 @@ def daftar_ppdb():
     conn.commit()
     conn.close()
 
-    catat_akses(kunci_ppdb)
+    rate_limiter.catat(kunci_ppdb)
 
     no_daftar = f"PPDB-{date.today().year}-{siswa_id:03d}"
     session["ppdb_sukses"] = {
@@ -277,7 +260,6 @@ def ppdb_sukses():
         f"Mohon informasi tahap selanjutnya. Terima kasih."
     )
     return render_template("ppdb_sukses.html", data=data, pesan_wa=pesan_wa)
-
 
 
 # ==========================================
@@ -328,7 +310,6 @@ def login():
             flash("Username atau password salah. Silakan coba lagi.", "error")
 
     return render_template("login.html")
-
 
 
 @app.route("/portal-login")
@@ -389,7 +370,6 @@ def dashboard():
         absen_saya=absen_saya,
         tanggal_hari_ini=hari_ini,
     )
-
 
 
 # ==========================================
@@ -461,33 +441,16 @@ def export_siswa():
     conn.close()
 
     header = [
-        "No",
-        "NIS",
-        "Nama Lengkap",
-        "NIK",
-        "Jenis Kelamin",
-        "Tempat Lahir",
-        "Tanggal Lahir",
-        "Kelompok",
-        "Nama Orang Tua",
-        "No WhatsApp",
-        "Alamat",
-        "Status",
+        "No", "NIS", "Nama Lengkap", "NIK", "Jenis Kelamin",
+        "Tempat Lahir", "Tanggal Lahir", "Kelompok",
+        "Nama Orang Tua", "No WhatsApp", "Alamat", "Status",
     ]
     baris = [
         [
-            idx,
-            s["nis"] or "-",
-            s["nama_lengkap"],
-            s["nik"] or "-",
-            s["jenis_kelamin"] or "-",
-            s["tempat_lahir"] or "-",
-            s["tanggal_lahir"] or "-",
-            s["kelompok"],
-            s["nama_ortu"],
-            s["no_wa"],
-            s["alamat"] or "-",
-            s["status"],
+            idx, s["nis"] or "-", s["nama_lengkap"], s["nik"] or "-",
+            s["jenis_kelamin"] or "-", s["tempat_lahir"] or "-",
+            s["tanggal_lahir"] or "-", s["kelompok"], s["nama_ortu"],
+            s["no_wa"], s["alamat"] or "-", s["status"],
         ]
         for idx, s in enumerate(daftar, start=1)
     ]
@@ -519,7 +482,7 @@ def tambah_siswa():
     conn = get_db()
     cursor = conn.cursor()
     cursor.execute(
-        """INSERT INTO siswa 
+        """INSERT INTO siswa
            (nis, nama_lengkap, nik, tempat_lahir, tanggal_lahir, jenis_kelamin, kelompok, nama_ortu, no_wa, alamat, status)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
         (nis, nama_lengkap, nik, tempat_lahir, tanggal_lahir, jenis_kelamin, kelompok, nama_ortu, no_wa, alamat, status),
@@ -708,14 +671,9 @@ def export_absensi():
     header = ["No", "Tanggal", "Nama Guru", "Jabatan", "Jam Masuk", "Jam Pulang", "Status", "Keterangan"]
     baris = [
         [
-            idx,
-            r["tanggal"],
-            r["nama"],
-            r["jabatan"] or "-",
-            r["jam_masuk"] or "-",
-            r["jam_pulang"] or "-",
-            r["status"],
-            r["keterangan"] or "-",
+            idx, r["tanggal"], r["nama"], r["jabatan"] or "-",
+            r["jam_masuk"] or "-", r["jam_pulang"] or "-",
+            r["status"], r["keterangan"] or "-",
         ]
         for idx, r in enumerate(riwayat, start=1)
     ]
@@ -1204,29 +1162,15 @@ def export_keuangan():
     conn.close()
 
     header = [
-        "No",
-        "Tanggal",
-        "Jenis",
-        "Kategori",
-        "Nama Siswa",
-        "Kelompok",
-        "Periode SPP",
-        "Nominal (Rp)",
-        "Keterangan",
-        "Dicatat Oleh",
+        "No", "Tanggal", "Jenis", "Kategori", "Nama Siswa",
+        "Kelompok", "Periode SPP", "Nominal (Rp)", "Keterangan", "Dicatat Oleh",
     ]
     baris = [
         [
-            idx,
-            t["tanggal"],
-            t["jenis"],
-            t["kategori"],
-            t["nama_siswa"] or "-",
-            t["kelompok"] or "-",
-            t["bulan_spp"] or "-",
-            t["nominal"],
-            t["keterangan"] or "-",
-            t["dicatat_oleh"] or "-",
+            idx, t["tanggal"], t["jenis"], t["kategori"],
+            t["nama_siswa"] or "-", t["kelompok"] or "-",
+            t["bulan_spp"] or "-", t["nominal"],
+            t["keterangan"] or "-", t["dicatat_oleh"] or "-",
         ]
         for idx, t in enumerate(transaksi, start=1)
     ]
@@ -1519,89 +1463,302 @@ def backup_database():
     nama_backup = f"backup_ra_darunniyah_{date.today().isoformat()}.db"
     return send_file(DB_NAME, as_attachment=True, download_name=nama_backup)
 
-    # ==========================================
-    # MODUL 7: BERITA, PENGUMUMAN & GALERI (CMS)
-    # ==========================================
 
-    @app.route("/dashboard/konten")
-    @login_required
-    @role_required("admin")
-    def kelola_konten():
-        conn = get_db()
-        daftar_galeri = conn.execute(
-            "SELECT * FROM galeri ORDER BY id DESC"
-        ).fetchall()
-        daftar_konten = conn.execute(
-            "SELECT * FROM berita_galeri ORDER BY tanggal DESC, id DESC"
-        ).fetchall()
+# ==========================================
+# MODUL 7: FOTO UTAMA, GALERI & BERITA (CMS)
+# ==========================================
+
+@app.route("/dashboard/konten")
+@login_required
+@role_required("admin")
+def kelola_konten():
+    conn = get_db()
+    daftar_galeri = conn.execute(
+        "SELECT * FROM galeri ORDER BY id DESC"
+    ).fetchall()
+    daftar_konten = conn.execute(
+        "SELECT * FROM berita_galeri ORDER BY tanggal DESC, id DESC"
+    ).fetchall()
+    semua_slot = ambil_pengaturan_foto(conn)
+    daftar_slot_foto = [semua_slot[k] for k in URUTAN_SLOT_FOTO if k in semua_slot]
+    conn.close()
+
+    return render_template(
+        "dashboard/konten.html",
+        active_menu="konten",
+        hari_ini=date.today().isoformat(),
+        daftar_galeri=daftar_galeri,
+        daftar_konten=daftar_konten,
+        daftar_slot_foto=daftar_slot_foto,
+    )
+
+
+@app.route("/dashboard/foto-utama/update/<kunci>", methods=["POST"])
+@login_required
+@role_required("admin")
+def update_foto_utama(kunci):
+    if kunci not in URUTAN_SLOT_FOTO:
+        flash("Slot foto tidak dikenali.", "error")
+        return redirect(url_for("kelola_konten"))
+
+    posisi_foto = request.form.get("posisi_foto", "object-center").strip()
+    if posisi_foto not in POSISI_FOTO_VALID:
+        posisi_foto = "object-center"
+
+    file_gambar = request.files.get("gambar")
+
+    conn = get_db()
+    slot = conn.execute(
+        "SELECT * FROM pengaturan_foto WHERE kunci = ?", (kunci,)
+    ).fetchone()
+    if not slot:
         conn.close()
+        flash("Data pengaturan foto tidak ditemukan.", "error")
+        return redirect(url_for("kelola_konten"))
 
-        return render_template(
-            "dashboard/konten.html",
-            active_menu="konten",
-            hari_ini=date.today().isoformat(),
-            daftar_galeri=daftar_galeri,
-            daftar_konten=daftar_konten,
-        )
+    nama_file_baru = slot["nama_file"]
+    sumber_baru = slot["sumber"]
 
-    @app.route("/dashboard/galeri/tambah", methods=["POST"])
-    @login_required
-    @role_required("admin")
-    def tambah_galeri():
-        judul = request.form.get("judul", "").strip()
-        label = request.form.get("label", "Kegiatan").strip() or "Kegiatan"
-        deskripsi = request.form.get("deskripsi", "").strip()
-        file_gambar = request.files.get("gambar")
-
-        if not judul:
-            flash("Judul foto galeri wajib diisi.", "error")
-            return redirect(url_for("kelola_konten"))
-
-        if not file_gambar or not file_gambar.filename:
-            flash("Pilih file foto terlebih dahulu sebelum mengunggah ke galeri.", "error")
-            return redirect(url_for("kelola_konten"))
-
+    if file_gambar and file_gambar.filename:
         valid, hasil = validasi_gambar_asli(file_gambar)
         if not valid:
+            conn.close()
             flash(hasil, "error")
             return redirect(url_for("kelola_konten"))
 
         os.makedirs(UPLOAD_FOLDER, exist_ok=True)
         file_gambar.save(os.path.join(UPLOAD_FOLDER, hasil))
 
-        conn = get_db()
+        if slot["sumber"] == "upload" and slot["nama_file"]:
+            path_lama = os.path.join(UPLOAD_FOLDER, os.path.basename(slot["nama_file"]))
+            if os.path.exists(path_lama):
+                os.remove(path_lama)
+
+        nama_file_baru = hasil
+        sumber_baru = "upload"
+
+    conn.execute(
+        """UPDATE pengaturan_foto
+           SET nama_file = ?, sumber = ?, posisi_foto = ?, updated_at = CURRENT_TIMESTAMP
+           WHERE kunci = ?""",
+        (nama_file_baru, sumber_baru, posisi_foto, kunci),
+    )
+    conn.commit()
+    conn.close()
+
+    flash(f"{slot['judul']} berhasil diperbarui.", "success")
+    return redirect(url_for("kelola_konten"))
+
+
+@app.route("/dashboard/foto-utama/reset/<kunci>", methods=["POST"])
+@login_required
+@role_required("admin")
+def reset_foto_utama(kunci):
+    if kunci not in URUTAN_SLOT_FOTO:
+        flash("Slot foto tidak dikenali.", "error")
+        return redirect(url_for("kelola_konten"))
+
+    conn = get_db()
+    slot = conn.execute(
+        "SELECT * FROM pengaturan_foto WHERE kunci = ?", (kunci,)
+    ).fetchone()
+    if slot:
+        if slot["sumber"] == "upload" and slot["nama_file"]:
+            path_lama = os.path.join(UPLOAD_FOLDER, os.path.basename(slot["nama_file"]))
+            if os.path.exists(path_lama):
+                os.remove(path_lama)
+
+        nama_default, posisi_default = DEFAULT_FOTO_UTAMA[kunci]
         conn.execute(
-            """INSERT INTO galeri (judul, label, deskripsi, nama_file, sumber, posisi_foto, penulis)
-               VALUES (?, ?, ?, ?, 'upload', 'object-center', ?)""",
-            (judul, label, deskripsi, hasil, session["nama"]),
+            """UPDATE pengaturan_foto
+               SET nama_file = ?, sumber = 'static', posisi_foto = ?, updated_at = CURRENT_TIMESTAMP
+               WHERE kunci = ?""",
+            (nama_default, posisi_default, kunci),
+        )
+        conn.commit()
+        flash(f"{slot['judul']} dikembalikan ke tampilan bawaan.", "info")
+    conn.close()
+    return redirect(url_for("kelola_konten"))
+
+
+@app.route("/dashboard/galeri/tambah", methods=["POST"])
+@login_required
+@role_required("admin")
+def tambah_galeri():
+    judul = request.form.get("judul", "").strip()
+    label = request.form.get("label", "Kegiatan").strip() or "Kegiatan"
+    deskripsi = request.form.get("deskripsi", "").strip()
+    posisi_foto = request.form.get("posisi_foto", "object-center").strip()
+    if posisi_foto not in POSISI_FOTO_VALID:
+        posisi_foto = "object-center"
+
+    file_gambar = request.files.get("gambar")
+
+    if not judul:
+        flash("Judul foto galeri wajib diisi.", "error")
+        return redirect(url_for("kelola_konten"))
+
+    if not file_gambar or not file_gambar.filename:
+        flash("Pilih file foto terlebih dahulu sebelum mengunggah ke galeri.", "error")
+        return redirect(url_for("kelola_konten"))
+
+    valid, hasil = validasi_gambar_asli(file_gambar)
+    if not valid:
+        flash(hasil, "error")
+        return redirect(url_for("kelola_konten"))
+
+    os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+    file_gambar.save(os.path.join(UPLOAD_FOLDER, hasil))
+
+    conn = get_db()
+    conn.execute(
+        """INSERT INTO galeri (judul, label, deskripsi, nama_file, sumber, posisi_foto, penulis)
+           VALUES (?, ?, ?, ?, 'upload', ?, ?)""",
+        (judul, label, deskripsi, hasil, posisi_foto, session["nama"]),
+    )
+    conn.commit()
+    conn.close()
+
+    flash(f"Foto '{judul}' berhasil ditambahkan ke Galeri Kegiatan website.", "success")
+    return redirect(url_for("kelola_konten"))
+
+
+@app.route("/dashboard/galeri/edit/<int:galeri_id>", methods=["GET", "POST"])
+@login_required
+@role_required("admin")
+def edit_galeri(galeri_id):
+    conn = get_db()
+    item = conn.execute("SELECT * FROM galeri WHERE id = ?", (galeri_id,)).fetchone()
+    if not item:
+        conn.close()
+        flash("Foto galeri tidak ditemukan.", "error")
+        return redirect(url_for("kelola_konten"))
+
+    if request.method == "POST":
+        judul = request.form.get("judul", "").strip()
+        label = request.form.get("label", "Kegiatan").strip() or "Kegiatan"
+        deskripsi = request.form.get("deskripsi", "").strip()
+        posisi_foto = request.form.get("posisi_foto", "object-center").strip()
+        if posisi_foto not in POSISI_FOTO_VALID:
+            posisi_foto = "object-center"
+
+        if not judul:
+            conn.close()
+            flash("Judul foto galeri wajib diisi.", "error")
+            return redirect(url_for("edit_galeri", galeri_id=galeri_id))
+
+        nama_file_baru = item["nama_file"]
+        sumber_baru = item["sumber"]
+
+        file_gambar = request.files.get("gambar")
+        if file_gambar and file_gambar.filename:
+            valid, hasil = validasi_gambar_asli(file_gambar)
+            if not valid:
+                conn.close()
+                flash(hasil, "error")
+                return redirect(url_for("edit_galeri", galeri_id=galeri_id))
+
+            os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+            file_gambar.save(os.path.join(UPLOAD_FOLDER, hasil))
+
+            if item["sumber"] == "upload" and item["nama_file"]:
+                path_lama = os.path.join(UPLOAD_FOLDER, os.path.basename(item["nama_file"]))
+                if os.path.exists(path_lama):
+                    os.remove(path_lama)
+
+            nama_file_baru = hasil
+            sumber_baru = "upload"
+
+        conn.execute(
+            """UPDATE galeri
+               SET judul = ?, label = ?, deskripsi = ?, nama_file = ?, sumber = ?, posisi_foto = ?
+               WHERE id = ?""",
+            (judul, label, deskripsi, nama_file_baru, sumber_baru, posisi_foto, galeri_id),
         )
         conn.commit()
         conn.close()
 
-        flash(f"Foto '{judul}' berhasil ditambahkan ke Galeri Kegiatan website.", "success")
+        flash(f"Foto '{judul}' berhasil diperbarui.", "success")
         return redirect(url_for("kelola_konten"))
 
-    @app.route("/dashboard/galeri/hapus/<int:galeri_id>", methods=["POST"])
-    @login_required
-    @role_required("admin")
-    def hapus_galeri(galeri_id):
-        conn = get_db()
-        item = conn.execute("SELECT * FROM galeri WHERE id = ?", (galeri_id,)).fetchone()
-        if item:
-            # Hanya hapus file fisik jika berasal dari upload admin (foto bawaan di static/images aman)
-            if item["sumber"] == "upload" and item["nama_file"]:
-                path_file = os.path.join(UPLOAD_FOLDER, os.path.basename(item["nama_file"]))
-                if os.path.exists(path_file):
-                    os.remove(path_file)
-            conn.execute("DELETE FROM galeri WHERE id = ?", (galeri_id,))
-            conn.commit()
-            flash("Foto berhasil dihapus dari galeri website.", "info")
-        conn.close()
+    conn.close()
+    return render_template("dashboard/edit_galeri.html", active_menu="konten", g=item)
+
+
+@app.route("/dashboard/galeri/hapus/<int:galeri_id>", methods=["POST"])
+@login_required
+@role_required("admin")
+def hapus_galeri(galeri_id):
+    conn = get_db()
+    item = conn.execute("SELECT * FROM galeri WHERE id = ?", (galeri_id,)).fetchone()
+    if item:
+        if item["sumber"] == "upload" and item["nama_file"]:
+            path_file = os.path.join(UPLOAD_FOLDER, os.path.basename(item["nama_file"]))
+            if os.path.exists(path_file):
+                os.remove(path_file)
+        conn.execute("DELETE FROM galeri WHERE id = ?", (galeri_id,))
+        conn.commit()
+        flash("Foto berhasil dihapus dari galeri website.", "info")
+    conn.close()
+    return redirect(url_for("kelola_konten"))
+
+
+@app.route("/dashboard/konten/tambah", methods=["POST"])
+@login_required
+@role_required("admin")
+def tambah_konten():
+    judul = request.form.get("judul", "").strip()
+    kategori = request.form.get("kategori", "Kegiatan").strip()
+    tanggal = request.form.get("tanggal", date.today().isoformat()).strip()
+    isi = request.form.get("isi", "").strip()
+    file_gambar = request.files.get("gambar")
+
+    if not judul or not isi:
+        flash("Judul dan isi berita/kegiatan wajib diisi.", "error")
         return redirect(url_for("kelola_konten"))
+
+    nama_file_simpan = None
+    if file_gambar and file_gambar.filename:
+        valid, hasil = validasi_gambar_asli(file_gambar)
+        if not valid:
+            flash(hasil, "error")
+            return redirect(url_for("kelola_konten"))
+
+        os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+        nama_file_simpan = hasil
+        file_gambar.save(os.path.join(UPLOAD_FOLDER, nama_file_simpan))
+
+    conn = get_db()
+    conn.execute(
+        """INSERT INTO berita_galeri (judul, kategori, isi, gambar, tanggal, penulis)
+           VALUES (?, ?, ?, ?, ?, ?)""",
+        (judul, kategori, isi, nama_file_simpan, tanggal, session["nama"]),
+    )
+    conn.commit()
+    conn.close()
+
+    flash(f"Konten '{judul}' berhasil dipublikasikan ke halaman depan website.", "success")
+    return redirect(url_for("kelola_konten"))
+
+
+@app.route("/dashboard/konten/hapus/<int:konten_id>", methods=["POST"])
+@login_required
+@role_required("admin")
+def hapus_konten(konten_id):
+    conn = get_db()
+    konten = conn.execute("SELECT * FROM berita_galeri WHERE id = ?", (konten_id,)).fetchone()
+    if konten:
+        if konten["gambar"]:
+            path_file = os.path.join(UPLOAD_FOLDER, os.path.basename(konten["gambar"]))
+            if os.path.exists(path_file):
+                os.remove(path_file)
+        conn.execute("DELETE FROM berita_galeri WHERE id = ?", (konten_id,))
+        conn.commit()
+        flash("Konten berhasil dihapus.", "info")
+    conn.close()
+    return redirect(url_for("kelola_konten"))
 
 
 if __name__ == "__main__":
-    # Debug mati secara bawaan demi keamanan. Untuk pengembangan lokal jalankan:
-    # $env:FLASK_DEBUG="1"; python app.py
     debug_mode = os.environ.get("FLASK_DEBUG") == "1" and not IS_PRODUCTION
     app.run(debug=debug_mode)

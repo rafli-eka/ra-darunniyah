@@ -191,14 +191,20 @@
                 </div>
             </div>
 
-            <!-- Kanan: Bingkai Foto Utama Wisuda -->
+            <!-- Kanan: Bingkai Foto Utama Hero (Dinamis dari Admin) -->
             <div class="lg:col-span-6">
+                {% set slot_hero = foto_utama.get('foto_hero') %}
+                {% set url_hero = url_for('uploaded_file', filename=slot_hero.nama_file) if slot_hero and slot_hero.nama_file and slot_hero.sumber == 'upload' else url_for('static', filename='images/' + (slot_hero.nama_file if slot_hero and slot_hero.nama_file else 'wisuda-ra.jpeg')) %}
+                {% set pos_hero = slot_hero.posisi_foto if slot_hero and slot_hero.posisi_foto else 'object-center' %}
                 <div class="relative rounded-[2rem] overflow-hidden shadow-2xl border-4 border-white/20 bg-emerald-950 group cursor-pointer"
-                     onclick="bukaLightbox('{{ url_for('static', filename='images/wisuda-ra.jpeg') }}', 'Wisuda & Akhirussanah RA Darunniyah', 'Pelepasan dan pemberian apresiasi prestasi peserta didik RA Darunniyah di panggung YPI Darunniyah.')">
+                     data-src="{{ url_hero }}"
+                     data-judul="Wisuda & Akhirussanah RA Darunniyah"
+                     data-deskripsi="Pelepasan dan pemberian apresiasi prestasi peserta didik RA Darunniyah di panggung YPI Darunniyah."
+                     onclick="bukaLightboxEl(this)">
                     <div class="aspect-[16/11] overflow-hidden">
-                        <img src="{{ url_for('static', filename='images/wisuda-ra.jpeg') }}"
-                             alt="Wisuda Siswa RA Darunniyah"
-                             class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-500">
+                        <img src="{{ url_hero }}"
+                             alt="Foto Utama RA Darunniyah"
+                             class="w-full h-full object-cover {{ pos_hero }} group-hover:scale-105 transition duration-500">
                     </div>
                     <div class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/40 backdrop-blur text-white flex items-center justify-center opacity-80 group-hover:opacity-100 transition">
                         <i data-lucide="maximize-2" class="w-4 h-4"></i>
@@ -288,27 +294,47 @@
                 <p class="text-sm text-slate-600 mt-2">Putra-putri Anda didampingi oleh pendidik yang sabar, profesional, dan berpengalaman dalam pendidikan anak usia dini.</p>
             </div>
 
-            <!-- Baris Pimpinan YPI & Kepala RA -->
+            <!-- Baris Pimpinan YPI & Kepala RA (Foto Dinamis dari Admin) -->
             <div class="grid md:grid-cols-3 gap-5 mb-8">
+                {% set slot_pendiri = foto_utama.get('foto_pendiri') %}
                 <div class="bg-white rounded-2xl border border-emerald-100 p-5 flex items-center gap-4 shadow-sm hover:shadow-md transition">
-                    <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-900 flex items-center justify-center font-heading font-black shrink-0 border border-amber-200">AA</div>
+                    {% if slot_pendiri and slot_pendiri.nama_file %}
+                        {% set url_pendiri = url_for('uploaded_file', filename=slot_pendiri.nama_file) if slot_pendiri.sumber == 'upload' else url_for('static', filename='images/' + slot_pendiri.nama_file) %}
+                        <img src="{{ url_pendiri }}" alt="KH. Abdul Aziz (Abah Munir)"
+                             class="w-12 h-12 rounded-2xl object-cover {{ slot_pendiri.posisi_foto or 'object-top' }} shrink-0 border border-amber-200">
+                    {% else %}
+                        <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-900 flex items-center justify-center font-heading font-black shrink-0 border border-amber-200">AA</div>
+                    {% endif %}
                     <div>
                         <div class="text-[11px] font-bold uppercase text-amber-700">Pendiri YPI Darunniyah</div>
                         <div class="font-heading font-extrabold text-slate-900 text-base">KH. Abdul Aziz (Abah Munir)</div>
                     </div>
                 </div>
 
-                <<div class="bg-white rounded-2xl border border-emerald-100 p-5 flex items-center gap-4 shadow-sm hover:shadow-md transition">
-                    <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-900 flex items-center justify-center font-heading font-black shrink-0 border border-amber-200">MB</div>
+                {% set slot_ketua = foto_utama.get('foto_ketua') %}
+                <div class="bg-white rounded-2xl border border-emerald-100 p-5 flex items-center gap-4 shadow-sm hover:shadow-md transition">
+                    {% if slot_ketua and slot_ketua.nama_file %}
+                        {% set url_ketua = url_for('uploaded_file', filename=slot_ketua.nama_file) if slot_ketua.sumber == 'upload' else url_for('static', filename='images/' + slot_ketua.nama_file) %}
+                        <img src="{{ url_ketua }}" alt="Mahmud Bukhori, S. Pd. I"
+                             class="w-12 h-12 rounded-2xl object-cover {{ slot_ketua.posisi_foto or 'object-top' }} shrink-0 border border-amber-200">
+                    {% else %}
+                        <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-900 flex items-center justify-center font-heading font-black shrink-0 border border-amber-200">MB</div>
+                    {% endif %}
                     <div>
                         <div class="text-[11px] font-bold uppercase text-amber-700">Ketua YPI Darunniyah</div>
                         <div class="font-heading font-extrabold text-slate-900 text-base">Mahmud Bukhori, S. Pd. I</div>
                     </div>
                 </div>
 
-
+                {% set slot_kepala = foto_utama.get('foto_kepala') %}
                 <div class="bg-gradient-to-r from-emerald-800 to-emerald-900 text-white rounded-2xl p-5 flex items-center gap-4 shadow-md">
-                    <div class="w-12 h-12 rounded-2xl bg-amber-400 text-emerald-950 flex items-center justify-center font-heading font-black shrink-0">IN</div>
+                    {% if slot_kepala and slot_kepala.nama_file %}
+                        {% set url_kepala = url_for('uploaded_file', filename=slot_kepala.nama_file) if slot_kepala.sumber == 'upload' else url_for('static', filename='images/' + slot_kepala.nama_file) %}
+                        <img src="{{ url_kepala }}" alt="Ika Nurhayati, S.Pd"
+                             class="w-12 h-12 rounded-2xl object-cover {{ slot_kepala.posisi_foto or 'object-top' }} shrink-0 border-2 border-amber-400">
+                    {% else %}
+                        <div class="w-12 h-12 rounded-2xl bg-amber-400 text-emerald-950 flex items-center justify-center font-heading font-black shrink-0">IN</div>
+                    {% endif %}
                     <div>
                         <div class="text-[11px] font-bold uppercase text-amber-300">Kepala RA Darunniyah</div>
                         <div class="font-heading font-extrabold text-white text-base">Ika Nurhayati, S.Pd</div>
@@ -316,14 +342,20 @@
                 </div>
             </div>
 
-            <!-- Kartu Unggulan Potret Studio Dewan Guru -->
+            <!-- Kartu Unggulan Potret Studio Dewan Guru (Dinamis dari Admin) -->
             <div class="bg-white rounded-3xl border border-emerald-100 shadow-lg overflow-hidden grid lg:grid-cols-12 items-center">
+                {% set slot_guru = foto_utama.get('foto_guru') %}
+                {% set url_guru = url_for('uploaded_file', filename=slot_guru.nama_file) if slot_guru and slot_guru.nama_file and slot_guru.sumber == 'upload' else url_for('static', filename='images/' + (slot_guru.nama_file if slot_guru and slot_guru.nama_file else 'guru-ra.jpeg')) %}
+                {% set pos_guru = slot_guru.posisi_foto if slot_guru and slot_guru.posisi_foto else 'object-top' %}
                 <div class="lg:col-span-5 bg-slate-50 cursor-pointer overflow-hidden group relative"
-                     onclick="bukaLightbox('{{ url_for('static', filename='images/guru-ra.jpeg') }}', 'Dewan Guru RA Darunniyah', 'Jajaran pendidik RA Darunniyah yang siap membimbing tumbuh kembang Kelompok A & Kelompok B dengan penuh kasih sayang.')">
+                     data-src="{{ url_guru }}"
+                     data-judul="Dewan Guru RA Darunniyah"
+                     data-deskripsi="Jajaran pendidik RA Darunniyah yang siap membimbing tumbuh kembang Kelompok A & Kelompok B dengan penuh kasih sayang."
+                     onclick="bukaLightboxEl(this)">
                     <div class="aspect-square overflow-hidden">
-                        <img src="{{ url_for('static', filename='images/guru-ra.jpeg') }}"
+                        <img src="{{ url_guru }}"
                              alt="Dewan Guru RA Darunniyah"
-                             class="w-full h-full object-cover object-top group-hover:scale-105 transition duration-500">
+                             class="w-full h-full object-cover {{ pos_guru }} group-hover:scale-105 transition duration-500">
                     </div>
                     <div class="absolute bottom-3 right-3 px-3 py-1.5 rounded-full bg-black/50 backdrop-blur text-white text-xs font-semibold inline-flex items-center gap-1.5">
                         <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
@@ -421,7 +453,7 @@
         </div>
     </section>
 
-       <!-- Galeri Dokumentasi Kegiatan (Dinamis dari Dashboard Admin) -->
+    <!-- Galeri Dokumentasi Kegiatan (Dinamis dari Dashboard Admin) -->
     <section id="galeri" class="py-16 bg-[#FFFDF7]">
         <div class="max-w-6xl mx-auto px-4 sm:px-6">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-9 gap-3">
@@ -486,7 +518,6 @@
         </div>
     </section>
 
-
     <!-- Warta & Dokumentasi Terbaru (Otomatis dari Dashboard Admin) -->
     {% if berita_terbaru %}
     <section id="warta" class="py-14 bg-white border-t border-emerald-100">
@@ -506,7 +537,7 @@
                 {% for b in berita_terbaru %}
                 <article class="bg-[#FFFDF7] rounded-3xl border border-emerald-100 overflow-hidden shadow-sm hover:shadow-lg transition flex flex-col">
                     {% if b.gambar %}
- <div class="aspect-[16/10] overflow-hidden bg-slate-100 cursor-pointer relative group"
+                    <div class="aspect-[16/10] overflow-hidden bg-slate-100 cursor-pointer relative group"
                          data-src="{{ url_for('uploaded_file', filename=b.gambar) }}"
                          data-judul="{{ b.judul }}"
                          data-deskripsi="{{ b.isi }}"
@@ -740,7 +771,6 @@
         </div>
     </section>
 
-
     <!-- Formulir PPDB Online -->
     <section id="ppdb" class="relative py-20 bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 bg-islamic-pattern text-white">
         <!-- Wave atas -->
@@ -970,7 +1000,8 @@
             answer.classList.toggle('hidden');
             if (icon) icon.classList.toggle('rotate-180');
         }
-                function bukaLightboxEl(el) {
+
+        function bukaLightboxEl(el) {
             bukaLightbox(el.dataset.src, el.dataset.judul, el.dataset.deskripsi);
         }
 
